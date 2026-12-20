@@ -28,7 +28,6 @@
       <span id="net-badge" class="badge offline">Solo</span>
     </div>
   </header>
-  <p id="ios-hint" class="ios-hint hidden" style="text-align:center;margin:0 0 .5rem">📲 Zum Installieren: Teilen-Button tippen → „Zum Home-Bildschirm“.</p>
 
   <main class="layout">
     <!-- LINKS: Schreibtisch -->
@@ -112,6 +111,8 @@
         <button id="export" class="btn">Exportieren</button>
         <button id="import" class="btn">Importieren</button>
         <textarea id="save-box" rows="3" placeholder="Hier erscheint der Speichercode. Oder füge einen ein, um ihn zu importieren."></textarea>
+        <h3>App</h3>
+        <button id="show-welcome" class="btn" type="button">📲 Anleitung: Zum Home-Bildschirm</button>
         <h3>Gefahrenzone</h3>
         <button id="hard-reset" class="btn danger">Spielstand löschen</button>
         <h3>Statistik</h3>
@@ -139,6 +140,35 @@
       <form id="chat-form" class="chat-row"><input id="chat" maxlength="200" placeholder="Schreib was…" disabled><button class="mini" disabled id="chat-send">Senden</button></form>
     </section>
   </main>
+
+  <div id="welcome" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="modal">
+      <h2 id="welcome-title">👋 Willkommen beim Notiz-Schredder!</h2>
+      <p>Hol dir das Spiel als App auf deinen Home-Bildschirm. Dann startet es im Vollbild, wie eine echte App. Ganz ohne App Store. Und ohne Lernen.</p>
+      <div id="w-ios" class="howto hidden">
+        <b>📱 iPhone / iPad (Safari):</b>
+        <ol><li>Tippe unten (iPad: oben) auf <b>Teilen</b> <span class="sym">⬆️</span>.</li>
+        <li>Scrolle runter und tippe auf <b>Zum Home-Bildschirm</b> <span class="sym">➕</span>.</li>
+        <li>Tippe auf <b>Hinzufügen</b>. Fertig!</li></ol>
+        <p class="muted small">Klappt nur in Safari. In Chrome auf dem iPhone: Teilen-Button oben rechts.</p>
+      </div>
+      <div id="w-android" class="howto hidden">
+        <b>🤖 Android (Chrome):</b>
+        <ol><li>Tippe oben rechts auf das Menü <span class="sym">⋮</span>.</li>
+        <li>Tippe auf <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.</li>
+        <li>Bestätige mit <b>Installieren</b>.</li></ol>
+      </div>
+      <div id="w-desktop" class="howto hidden">
+        <b>💻 Computer (Chrome / Edge):</b>
+        <ol><li>Klicke rechts in der Adressleiste auf das Installieren-Symbol <span class="sym">⊕</span>.</li>
+        <li>Oder: Menü → <b>Speichern und teilen</b> → <b>Seite als App installieren</b>.</li></ol>
+      </div>
+      <div class="modal-buttons">
+        <button id="w-install" class="btn install hidden" type="button">📲 Jetzt installieren</button>
+        <button id="w-close" class="btn" type="button">Los geht's! ✂️</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toasts" class="toasts"></div>
 
