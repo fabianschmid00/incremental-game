@@ -27,6 +27,7 @@ Every push to `main` deploys automatically (`.github/workflows/pages.yml`), afte
    Block double-tap zoom on the whole page, not only on buttons (see `pistenkamm/js/game.js`).
 7. **Saves never break.** Players have saves. When you add state, give it a default and merge old
    saves into it (see `mergeSave` in `notiz-schredder/js/game.js`). Never rename a save key.
+   Exception: a game that is not on `main` yet has no players, so its save format can still change freely.
 8. **Privacy.** The site is public. No phone numbers, emails, passwords, Zoom links or private
    chat messages. No photos or names of classmates. Lecturer names and nicknames are allowed (the
    owner said so). No pornographic images.

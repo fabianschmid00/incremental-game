@@ -24,7 +24,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const eye='<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 let S;
 const def={phase:"setup",players:[],imp:1,mins:3,hint:true,cats:Object.keys(W),r:null};
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({players:S.players,imp:S.imp,mins:S.mins,hint:S.hint,cats:S.cats,known:Object.keys(W)}))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({players:S.players,imp:S.imp,mins:S.mins,hint:S.hint,cats:S.cats}))}catch(e){}}
 function rnd(n){return Math.floor(Math.random()*n)}
 
 function show(p){S.phase=p;for(const id of["setup","reveal","play","result"])$(id).classList.toggle("hide",id!==p);scrollTo(0,0)}
@@ -114,9 +114,6 @@ function start(){
  S=Object.assign({},def,saved,{phase:"setup",r:null});
  if(!Array.isArray(S.players))S.players=[];
  if(!Array.isArray(S.cats))S.cats=Object.keys(W);
- // New categories start selected. "known" lists the categories the save already offered.
- const known=Array.isArray(saved.known)?saved.known:["Essen","Tiere","Orte","Berufe","Sport","Gegenstände","Freizeit"];
- for(const c of Object.keys(W))if(!known.includes(c)&&!S.cats.includes(c))S.cats.push(c);
  S.cats=S.cats.filter(c=>W[c]);
  if(S.phase!=="setup"&&!S.r)S.phase="setup";
  drawSetup();show("setup");
