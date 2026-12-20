@@ -247,7 +247,9 @@ html, body, button, .desk, .note, .boss-card { touch-action: manipulation; -webk
 
 /* ===== App layout: fixed screen, one page at a time, bottom navigation ===== */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+/* iOS standalone with the "black" status bar reports 100vh/100dvh as the full screen height (status bar
+   included). That pushed the bottom nav off the screen. Pin body to the real viewport instead. */
+body { display: flex; flex-direction: column; position: fixed; inset: 0; height: auto; min-height: 0; }
 .top { flex: 0 0 auto; padding: calc(env(safe-area-inset-top) + .4rem) .8rem .4rem; gap: .5rem; flex-wrap: nowrap; }
 .top .brand { font-size: 1.2rem; white-space: nowrap; }
 .top .counter { min-width: 0; }
