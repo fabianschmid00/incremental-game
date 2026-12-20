@@ -44,6 +44,8 @@ spiele.json                       list of games (id = folder name, name, emoji, 
 vorlage/                          minimal working game: copy it to start a new game
 notiz-schredder/                  the incremental game (see notiz-schredder/AGENTS.md)
 pistenkamm/                       ski slope grooming game (see pistenkamm/AGENTS.md)
+imposter/                         pass-and-play word party game (one phone)
+spion/                            pass-and-play location party game (one phone)
 tools/check.js                    file and browser checks for every game (also runs in CI)
 tools/bump-version.js             raises the cache version of one game
 .github/workflows/pages.yml       check, then deploy to GitHub Pages

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Imposter</title>
+  <meta name="theme-color" content="#3b0d16">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Imposter">
+  <!-- ?v=N must match CACHE in sw.js. Change both with: node tools/bump-version.js imposter -->
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+<a class="zurueck" href="../">← Alle Spiele</a>
+<header><h1>Impo<span>s</span>ter</h1><button id="rulesBtn" class="ghost">Regeln</button></header>
+
+<section id="setup">
+ <div class="sec">
+  <h2>Spieler</h2>
+  <form class="row" id="addForm"><input id="nameIn" placeholder="Name eingeben" autocomplete="off" maxlength="20"><button class="main" style="width:auto;min-height:48px">+</button></form>
+  <div class="chips" id="players"></div>
+  <p class="note" id="pNote"></p>
+ </div>
+ <div class="sec">
+  <h2>Kategorien</h2>
+  <div class="chips" id="cats"></div>
+ </div>
+ <div class="sec">
+  <div class="step"><span>Imposter</span><div class="ctl"><button data-s="imp" data-d="-1">−</button><b id="impV">1</b><button data-s="imp" data-d="1">+</button></div></div>
+  <div class="step"><span>Diskussion (Minuten)</span><div class="ctl"><button data-s="mins" data-d="-1">−</button><b id="minsV">3</b><button data-s="mins" data-d="1">+</button></div></div>
+  <label class="tog"><span>Imposter sieht Kategorie</span><input type="checkbox" id="hint" checked></label>
+ </div>
+ <button class="main" id="startBtn">Spiel starten</button>
+</section>
+
+<section id="reveal" class="hide">
+ <div class="dots" id="dots"></div>
+ <p class="who">Handy geben an</p>
+ <div class="pname" id="rName"></div>
+ <div class="card" id="rCard" role="button" tabindex="0"></div>
+ <button class="main" id="nextBtn">Verbergen &amp; weitergeben</button>
+</section>
+
+<section id="play" class="hide">
+ <div class="starter">Es beginnt<b id="starter"></b></div>
+ <div class="timer" id="timer">3:00</div>
+ <div class="bar"><i id="barI" style="width:100%"></i></div>
+ <div class="btns"><button id="pauseBtn">Pause</button><button id="plusBtn">+1 Minute</button></div>
+ <button class="main" id="solveBtn">Auflösen</button>
+</section>
+
+<section id="result" class="hide">
+ <div class="card imp" style="cursor:default;height:auto;min-height:240px">
+  <div class="lbl" id="impLbl">Der Imposter war</div>
+  <div class="big" id="impNames"></div>
+ </div>
+ <div class="card word" style="cursor:default;height:auto;min-height:160px">
+  <div class="lbl" id="catLbl"></div>
+  <div class="big" id="wordOut"></div>
+ </div>
+ <div class="btns"><button id="setupBtn">Einstellungen</button><button class="main" id="againBtn">Neue Runde</button></div>
+</section>
+
+<dialog id="rules">
+ <h2 style="font-size:26px">So geht's</h2>
+ <ol>
+  <li>Alle sehen dasselbe geheime Wort. Der Imposter sieht nur „Imposter“.</li>
+  <li>Gebt das Handy reihum weiter. Jeder deckt seine Karte allein auf.</li>
+  <li>Reihum sagt jeder ein Wort zum Begriff. Nicht zu offensichtlich!</li>
+  <li>Diskutiert und stimmt ab, wer der Imposter ist.</li>
+  <li>Wird der Imposter erwischt, darf er das Wort raten. Richtig geraten: Er gewinnt trotzdem.</li>
+ </ol>
+ <button class="main" id="closeRules">Verstanden</button>
+</dialog>
+</main>
+
+<script src="game.js?v=1"></script>
+</body>
+</html>
