@@ -17,7 +17,7 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand">📝✂️ <span>Notiz-Schredder</span></div>
+    <div class="brand">📝✂️<span class="brand-name"> Notiz-Schredder</span></div>
     <div class="counter">
       <div class="shreds"><span id="shreds">0</span> <small>Schnipsel</small></div>
       <div class="sps"><span id="sps">0</span> pro Sekunde · Reißkraft <span id="click">1</span></div>
@@ -29,9 +29,8 @@
     </div>
   </header>
 
-  <main class="layout">
-    <!-- LINKS: Schreibtisch -->
-    <section class="panel desk-panel">
+  <main class="app" id="app">
+    <section class="page active" id="page-desk">
       <div id="boss" class="boss hidden">
         <div class="boss-head"><span id="boss-name">Klausur</span><span id="boss-time">45s</span></div>
         <button id="boss-card" class="boss-card" type="button" aria-label="Die Prüfung angreifen">
@@ -56,12 +55,26 @@
         <canvas id="fx" class="fx"></canvas>
       </div>
       <div class="note-hp"><div class="bar small"><div id="note-bar" class="bar-fill paper"></div></div><span id="note-hp"></span></div>
-      <p class="hint">Tippe auf die Notiz (oder drücke <kbd>Leertaste</kbd>), um sie in den Schredder zu stopfen. Lernen ist auch eine Option. Eine schlechte.</p>
+      <p class="hint">Tippe auf die Notiz, um sie zu schreddern. Lernen ist auch eine Option. Eine schlechte.</p>
 
       <div class="queue" id="queue"></div>
 
-      <details class="write" open>
-        <summary>✍️ Eigene Notizen schreiben</summary>
+    </section>
+
+    <section class="page" id="page-shop">
+      <h2>🗄️ Schredder</h2>
+        <div class="buy-mode">Kaufen: <button data-buy="1" class="mini active">×1</button><button data-buy="10" class="mini">×10</button><button data-buy="max" class="mini">Max</button></div>
+        <ul id="shop" class="shop"></ul>
+    </section>
+
+    <section class="page" id="page-upgrades">
+      <h2>⬆️ Upgrades</h2>
+        <ul id="upgrades" class="shop"></ul>
+        <p class="muted" id="no-upgrades">Schreddere weiter, um Upgrades freizuschalten.</p>
+    </section>
+
+    <section class="page" id="page-notes">
+        <h2>✍️ Eigene Notizen</h2>
         <p class="muted">Eigene Notizen geben den <b>5-fachen</b> Bonus. Jede kann nur einmal geschreddert werden. Füge echte Vorlesungsnotizen ein, das befreit!</p>
         <input id="w-title" maxlength="40" placeholder="Titel (z. B. TM 2, Kapitel 4)">
         <textarea id="w-text" maxlength="4000" rows="4" placeholder="Notiztext… (wird eh geschreddert)"></textarea>
@@ -72,28 +85,34 @@
           <label>Werfen auf: <select id="throw-target"><option value="">— niemand online —</option></select></label>
         </div>
         <ul id="my-notes" class="my-notes"></ul>
-      </details>
     </section>
 
-    <!-- MITTE: Laden -->
-    <section class="panel shop-panel">
-      <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="shredders">Schredder</button>
-        <button class="tab" data-tab="upgrades">Upgrades <span id="up-count" class="pill hidden"></span></button>
-        <button class="tab" data-tab="graduate">Abschluss</button>
-        <button class="tab" data-tab="achievements">Trophäen</button>
-        <button class="tab" data-tab="settings">⚙️</button>
-      </nav>
+    <section class="page" id="page-party">
+      <h2>👥 Lerngruppe</h2>
+      <label class="name-row">Dein Name <input id="name" maxlength="20" placeholder="Gast"></label>
+      <div id="mp-offline">
+        <button id="host" class="btn">Raum erstellen</button>
+        <div class="join-row"><input id="join-code" maxlength="8" placeholder="CODE"><button id="join" class="btn">Beitreten</button></div>
+      </div>
+      <div id="mp-online" class="hidden">
+        <div class="room">Raum <b id="room-code">-----</b> <button id="copy-link" class="mini">Einladungslink kopieren</button></div>
+        <button id="leave" class="mini danger">Verlassen</button>
+      </div>
+      <p id="mp-status" class="muted">Spiel allein, oder erstelle einen Raum und schick den Link an deine Freunde.</p>
+      <p class="muted small">Freundesbonus: <b id="friend-bonus">+0%</b> Produktion.</p>
+      <ul id="players" class="players"></ul>
+      <h3>Aktivität</h3>
+      <ul id="feed" class="feed"></ul>
+      <form id="chat-form" class="chat-row"><input id="chat" maxlength="200" placeholder="Schreib was…" disabled><button class="mini" disabled id="chat-send">Senden</button></form>
+    </section>
 
-      <div class="tab-body" id="tab-shredders">
-        <div class="buy-mode">Kaufen: <button data-buy="1" class="mini active">×1</button><button data-buy="10" class="mini">×10</button><button data-buy="max" class="mini">Max</button></div>
-        <ul id="shop" class="shop"></ul>
-      </div>
-      <div class="tab-body hidden" id="tab-upgrades">
-        <ul id="upgrades" class="shop"></ul>
-        <p class="muted" id="no-upgrades">Schreddere weiter, um Upgrades freizuschalten.</p>
-      </div>
-      <div class="tab-body hidden" id="tab-graduate">
+    <section class="page" id="page-more">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="graduate">🎓 Abschluss</button>
+        <button class="tab" data-tab="achievements">🏆 Trophäen</button>
+        <button class="tab" data-tab="settings">⚙️ Einstellungen</button>
+      </nav>
+      <div class="tab-body" id="tab-graduate">
         <h3>🎓 Abschluss machen</h3>
         <p>Der Abschluss setzt deine Schnipsel, Schredder und Upgrades zurück. Deine Notizen, Trophäen und Diplome behältst du.</p>
         <p>Jedes <b>Diplom</b> gibt für immer <b>+10 %</b> auf alle Produktion. Genau wie im echten Leben. (Nicht wie im echten Leben.)</p>
@@ -115,31 +134,21 @@
         <button id="show-welcome" class="btn" type="button">📲 Anleitung: Zum Home-Bildschirm</button>
         <h3>Gefahrenzone</h3>
         <button id="hard-reset" class="btn danger">Spielstand löschen</button>
+        <p class="muted small">Mehrspieler läuft über einen öffentlichen MQTT-Server, der nur Nachrichten weiterleitet. Kein eigener Spielserver, keine Accounts, keine Noten.</p>
         <h3>Statistik</h3>
         <ul id="stats" class="stats"></ul>
       </div>
     </section>
-
-    <!-- RECHTS: Mehrspieler -->
-    <section class="panel mp-panel">
-      <h2>👥 Lerngruppe</h2>
-      <label class="name-row">Dein Name <input id="name" maxlength="20" placeholder="Gast"></label>
-      <div id="mp-offline">
-        <button id="host" class="btn">Raum erstellen</button>
-        <div class="join-row"><input id="join-code" maxlength="8" placeholder="CODE"><button id="join" class="btn">Beitreten</button></div>
-      </div>
-      <div id="mp-online" class="hidden">
-        <div class="room">Raum <b id="room-code">-----</b> <button id="copy-link" class="mini">Einladungslink kopieren</button></div>
-        <button id="leave" class="mini danger">Verlassen</button>
-      </div>
-      <p id="mp-status" class="muted">Spiel allein, oder erstelle einen Raum und schick den Link an deine Freunde.</p>
-      <p class="muted small">Freundesbonus: <b id="friend-bonus">+0%</b> Produktion.</p>
-      <ul id="players" class="players"></ul>
-      <h3>Aktivität</h3>
-      <ul id="feed" class="feed"></ul>
-      <form id="chat-form" class="chat-row"><input id="chat" maxlength="200" placeholder="Schreib was…" disabled><button class="mini" disabled id="chat-send">Senden</button></form>
-    </section>
   </main>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" data-page="desk" type="button"><span class="ni">✂️</span><span class="nl">Tisch</span><span id="desk-dot" class="dot hidden"></span></button>
+    <button class="nav-btn" data-page="shop" type="button"><span class="ni">🗄️</span><span class="nl">Kaufen</span><span id="shop-count" class="dot hidden"></span></button>
+    <button class="nav-btn" data-page="upgrades" type="button"><span class="ni">⬆️</span><span class="nl">Upgrades</span><span id="up-count" class="pill hidden"></span></button>
+    <button class="nav-btn" data-page="notes" type="button"><span class="ni">✍️</span><span class="nl">Notizen</span></button>
+    <button class="nav-btn" data-page="party" type="button"><span class="ni">👥</span><span class="nl">Gruppe</span><span id="party-dot" class="dot hidden"></span></button>
+    <button class="nav-btn" data-page="more" type="button"><span class="ni">🎓</span><span class="nl">Mehr</span></button>
+  </nav>
 
   <div id="welcome" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
     <div class="modal">
@@ -173,7 +182,6 @@
 
   <div id="toasts" class="toasts"></div>
 
-  <footer class="foot">Mehrspieler läuft über einen öffentlichen MQTT-Server, der nur Nachrichten weiterleitet. Kein eigener Spielserver, keine Accounts, keine Noten.</footer>
 
   <script src="vendor/mqtt.min.js"></script>
   <script src="js/data.js"></script>

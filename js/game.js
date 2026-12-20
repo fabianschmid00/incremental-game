@@ -297,6 +297,7 @@
 
   function updateShop() {
     let prevOwned = true;
+    let canBuy = false;
     for (const s of SHREDDERS) {
       const e = shopEls[s.id];
       const n = buyCount(s);
@@ -306,11 +307,13 @@
       e.li.classList.toggle("hidden", !visible);
       e.li.classList.toggle("can", S.shreds >= c);
       e.li.classList.toggle("cannot", S.shreds < c);
+      if (visible && S.shreds >= c) canBuy = true;
       e.own.textContent = owned;
       e.ct.textContent = `${n > 1 ? "×" + n + " " : ""}${fmt(c)}`;
       e.cps.textContent = `${fmt(s.cps * shredderMult(s.id) * G.mult)}/s pro Stück`;
       prevOwned = owned > 0;
     }
+    $("shop-count").classList.toggle("hidden", !canBuy);
   }
 
   function upgradeVisible(u) {
@@ -466,6 +469,7 @@
       if (b && (!G.boss || G.boss.id !== b.id)) toast(`🚨 ${b.name} ist aufgetaucht!`);
       G.boss = b;
       renderBoss();
+      $("desk-dot").classList.toggle("hidden", !b || $("page-desk").classList.contains("active"));
     });
     Net.on("bossEnd", (e) => {
       G.boss = null;
@@ -519,6 +523,7 @@
     } else li.textContent = text;
     ul.prepend(li);
     while (ul.children.length > 80) ul.lastChild.remove();
+    if (!$("page-party").classList.contains("active")) $("party-dot").classList.remove("hidden");
   }
 
   function renderBoss() {
@@ -670,6 +675,22 @@
       renderBoss();
     });
     $("w-add").addEventListener("click", addNotes);
+    // Bottom navigation: one page at a time. On wide screens the desk stays visible on the left.
+    const wide = window.matchMedia("(min-width: 1000px)");
+    const showPage = (name) => {
+      if (name === "desk" && wide.matches) name = "shop";
+      document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+      if (name === "party") $("party-dot").classList.add("hidden");
+      if (name === "desk") $("desk-dot").classList.add("hidden");
+      if (name === "more" && !$("tab-settings").classList.contains("hidden")) updateStats();
+    };
+    document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.page)));
+    if (wide.matches) showPage("shop");
+    wide.addEventListener("change", () => {
+      const active = document.querySelector(".nav-btn.active");
+      showPage(active ? active.dataset.page : "desk");
+    });
     document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
       document.querySelectorAll(".tab-body").forEach((b) => b.classList.toggle("hidden", b.id !== "tab-" + t.dataset.tab));
