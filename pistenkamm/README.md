@@ -15,7 +15,8 @@ Du bist der neue Pistenchef. Das Skigebiet hat kein Geld. Du hast einen **Tasche
 - **Ereignisse:** Neuschnee, Föhnsturm, Holländer-Bus und die Pistenkontrolle vom Landratsamt.
 - **Lifte** bringen mehr Skifahrer, aber auch mehr Buckel. **Personal** präpariert für dich, auch wenn die App zu ist.
 - Kauf bessere **Werkzeuge**: Bürste, Grillgabel, Laubrechen … bis zum Orbitalen Pistenlaser.
-- Eröffne neue **Pisten**: vom Idiotenhügel bis zur Weltcup-Abfahrt.
+- Eröffne neue **Pisten**: vom Idiotenhügel bis zur Weltcup-Abfahrt. Jede Piste hat eigene Lifte und
+  eigenes Personal. Alle offenen Pisten verdienen gleichzeitig Geld, auch wenn die App zu ist.
 - **Saisonende:** Neustart mit goldenen Schneeflocken (+10 % Ticketpreis pro Flocke, für immer).
 
 Der Spielstand liegt nur in deinem Browser.

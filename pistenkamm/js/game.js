@@ -24,71 +24,119 @@
   }
   function freshState() {
     return Object.assign(E.freshEconomyState(), {
-      seasonTotal: 0, allTotal: 0, grid: null, grids: {}, achievements: [], stats: freshStats(),
+      seasonTotal: 0, allTotal: 0, achievements: [], stats: freshStats(),
       lastSave: Date.now(), welcome: false, buyMode: "1", settings: { vibrate: true, funk: true },
     });
   }
   // Fills fields that old saves do not have. Add a default here for every new field.
+  const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
   function mergeSave(o) {
     const f = freshState();
-    if (!o || typeof o !== "object") return f;
+    if (!isObj(o)) return f;
+    const oldFormat = !isObj(o.pisten);
     for (const k of Object.keys(f)) if (o[k] === undefined || o[k] === null) o[k] = f[k];
     o.stats = Object.assign(freshStats(), o.stats || {});
     o.settings = Object.assign(f.settings, o.settings || {});
-    for (const k of ["lifte", "personal"]) if (typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
     if (!Array.isArray(o.upgrades)) o.upgrades = [];
     if (!Array.isArray(o.achievements)) o.achievements = [];
     o.piste = clamp(o.piste | 0, 0, PISTEN.length - 1);
     o.maxPiste = clamp(Math.max(o.maxPiste | 0, o.piste), 0, PISTEN.length - 1);
     o.tool = clamp(o.tool | 0, 0, WERKZEUGE.length - 1);
-    for (const k of ["money", "seasonTotal", "allTotal", "rating", "flakes"]) if (!isFinite(o[k])) o[k] = f[k];
-    if (!Array.isArray(o.grid) || o.grid.length !== N) o.grid = null;
-    if (typeof o.grids !== "object" || Array.isArray(o.grids)) o.grids = {};
-    for (const k of Object.keys(o.grids)) {
-      const g = o.grids[k];
-      if (Array.isArray(g)) o.grids[k] = { q: g, t: Date.now() };     // first format had no time stamp
-      if (!o.grids[k] || !Array.isArray(o.grids[k].q) || o.grids[k].q.length !== N || !isFinite(o.grids[k].t)) delete o.grids[k];
+    for (const k of ["money", "seasonTotal", "allTotal", "flakes", "lastSave"]) if (!isFinite(o[k])) o[k] = f[k];
+    if (oldFormat) {
+      // Saves before version 6: all slopes shared one set of lifts and staff. They go to the current slope.
+      // Other opened slopes keep their saved snow (o.grids) and start without lifts and staff.
+      o.pisten = {};
+      const grids = isObj(o.grids) ? o.grids : {};
+      for (let i = 0; i <= o.maxPiste; i++) {
+        const id = PISTEN[i].id, st = E.freshSlope();
+        if (i === o.piste) {
+          if (isObj(o.lifte)) st.lifte = o.lifte;
+          if (isObj(o.personal)) st.personal = o.personal;
+          if (isFinite(o.rating)) st.rating = o.rating;
+          if (Array.isArray(o.grid)) st.q = o.grid;
+        } else {
+          const g = grids[id];
+          if (Array.isArray(g)) st.q = g;
+          else if (isObj(g) && Array.isArray(g.q)) { st.q = g.q; if (isFinite(g.t)) st.t = g.t; }
+        }
+        o.pisten[id] = st;
+      }
     }
+    for (const k of ["lifte", "personal", "rating", "grid", "grids"]) delete o[k];
+    // Every opened slope has a valid entry; no entry for a closed slope.
+    const valid = {};
+    for (let i = 0; i <= o.maxPiste; i++) {
+      const id = PISTEN[i].id, st = isObj(o.pisten[id]) ? o.pisten[id] : E.freshSlope();
+      for (const k of ["lifte", "personal"]) if (!isObj(st[k])) st[k] = {};
+      st.rating = isFinite(st.rating) ? clamp(st.rating, 1, 5) : 3;
+      if (!Array.isArray(st.q) || st.q.length !== N) delete st.q;
+      if (!isFinite(st.t)) delete st.t;
+      valid[id] = st;
+    }
+    o.pisten = valid;
     return o;
   }
   let S;
   try { S = mergeSave(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { S = freshState(); }
 
-  // The slope: quality per cell, -1 (grass) .. 1 (perfect corduroy).
+  // Every opened slope has its own lifts, staff, rating and snow: S.pisten[id].
+  // Snow is quality per cell, -1 (grass) .. 1 (perfect corduroy). `grid` is the snow of the shown slope.
+  // The other opened slopes keep their snow in cells[id] and run in the background (stepSlope()).
   const grid = new Float32Array(N);
-  function roughSlope() { for (let i = 0; i < N; i++) grid[i] = rand(0.02, 0.28); }
-  if (S.grid) S.grid.forEach((v, i) => { grid[i] = clamp(v / 100, -1, 1); }); else roughSlope();
+  const cells = {};
+  const curSt = () => S.pisten[PISTEN[S.piste].id];
+  const cellsOf = (i) => (i === S.piste ? grid : cells[PISTEN[i].id]);
+  const openSlopes = () => PISTEN.slice(0, S.maxPiste + 1).map((p, i) => i);
+  function roughCells(c) { for (let i = 0; i < N; i++) c[i] = rand(0.02, 0.28); return c; }
+  function roughSlope() { roughCells(grid); }
+  function loadCells() {
+    for (const k of Object.keys(cells)) delete cells[k];
+    for (const i of openSlopes()) {
+      const st = S.pisten[PISTEN[i].id];
+      const c = i === S.piste ? grid : (cells[PISTEN[i].id] = new Float32Array(N));
+      if (st.q) st.q.forEach((v, k) => { c[k] = clamp(v / 100, -1, 1); }); else roughCells(c);
+      // Old saves: a slope that was left before the last save ages up to that save first.
+      if (isFinite(st.t) && st.t < S.lastSave) E.ageSlope(E.view(S, i), c, Math.min(MAX_AWAY, (S.lastSave - st.t) / 1000));
+      delete st.t;
+    }
+  }
+  loadCells();
   const obstacles = new Map();        // cell index -> obstacle
   const seed = Array.from({ length: N }, () => Math.random());
 
   function save() {
     S.lastSave = Date.now();
-    S.grid = Array.from(grid, (v) => Math.round(v * 100));
+    for (const i of openSlopes()) S.pisten[PISTEN[i].id].q = Array.from(cellsOf(i), (v) => Math.round(v * 100));
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
   }
 
   // ---------- derived values ----------
-  const G = { quality: 0, income: 0 };
   const boosts = [];                  // { id, name, until, ticket, skier, tool, wear }
   const boostMult = (k) => boosts.reduce((m, b) => m * (b[k] || 1), 1);
+  const G = { quality: 0, income: 0, live: 0, bg: 0, slopeInc: {} };
+  const meanQ = (c) => { let sum = 0; for (let i = 0; i < c.length; i++) sum += Math.max(0, c[i]); return sum / c.length; };
+  // Boosts and events act only on the shown slope. Everything below is for the shown slope,
+  // except G.idle (idle income of all slopes) and G.income (live income of all slopes).
   function recompute() {
-    const p = E.piste(S);
+    const V = E.view(S, S.piste), p = E.piste(V);
+    G.V = V;
     G.piste = p;
     G.tool = E.tool(S);
     G.toolPower = E.toolPower(S, boostMult("tool")) / p.haerte;   // quality per cell swiped
     G.radius = E.toolRadius(S);
-    G.P = E.helperEff(S);
-    G.W = E.wear(S, boostMult("wear"));
-    G.T = E.ticket(S, boostMult("ticket"));
-    G.R = E.skierRate(S, S.rating, boostMult("skier"));
-    G.qEq = E.steadyQ(G.P, E.wear(S));
-    G.idle = E.idleIncome(S);
-    let sum = 0;
-    for (let i = 0; i < N; i++) sum += Math.max(0, grid[i]);
-    G.quality = sum / N;
-    G.income = G.R * G.T * E.payFactor(G.quality);
-    G.bahn = E.bahnBonus(S);
-    G.groomValue = E.groomValue(S);
+    G.P = E.helperEff(V);
+    G.W = E.wear(V, boostMult("wear"));
+    G.T = E.ticket(V, boostMult("ticket"));
+    G.R = E.skierRate(V, curSt().rating, boostMult("skier"));
+    G.qEq = E.steadyQ(G.P, E.wear(V));
+    G.idle = E.totalIdle(S);
+    G.quality = meanQ(grid);
+    G.live = G.R * G.T * E.payFactor(G.quality);
+    G.slopeInc[p.id] = G.live;
+    G.income = G.live + G.bg;
+    G.bahn = E.bahnBonus(V, G.idle);
+    G.groomValue = E.groomValue(V, G.idle);
   }
 
   // ---------- money ----------
@@ -174,7 +222,7 @@
   function crash(s) {
     s.crashed = 10; s.icon = "🤕";
     S.stats.crashes++;
-    S.rating += (1 - S.rating) * 0.06;
+    curSt().rating += (1 - curSt().rating) * 0.06;
     if (S.settings.funk && Math.random() < 0.3) toast(`${stars(1)} „${pick(BEWERTUNGEN.sturz)}“<span class="who">– ${esc(pick(BEWERTER))}</span>`, "review bad", true);
   }
   function updateSkiers(dt) {
@@ -195,7 +243,7 @@
         const pay = s.n * G.T * E.payFactor(q);
         gain(pay);
         S.stats.skier += s.n;
-        S.rating += (1 + 4 * q - S.rating) * 0.06;
+        curSt().rating += (1 + 4 * q - curSt().rating) * 0.06;
         if (Math.random() < 0.5) addFloat(cellX(s.x), H - CH * 0.6, `+${fmt(pay)} €`, "#1d6b3d", 0.9);
         skiers.splice(i, 1);
         continue;
@@ -217,7 +265,7 @@
   }
   function updateWorkers(dt) {
     // Staff sprites are only for show: the staff grooms the whole slope evenly (see simulate()).
-    const owned = PERSONAL.filter((p) => (S.personal[p.id] || 0) > 0).slice(-5);
+    const owned = PERSONAL.filter((p) => (curSt().personal[p.id] || 0) > 0).slice(-5);
     while (workers.length > owned.length) workers.pop();
     owned.forEach((p, i) => {
       let w = workers[i];
@@ -242,7 +290,36 @@
     while (spawnAcc >= 1) { spawnAcc -= 1; if (skiers.length < 40) spawnSkier(); }
     updateSkiers(dt);
     updateWorkers(dt);
-    S.rating = clamp(S.rating, 1, 5);
+    curSt().rating = clamp(curSt().rating, 1, 5);
+  }
+
+  // A slope that is not shown: staff and skiers change its snow exactly as on the shown slope (E.ageSlope),
+  // and its skiers pay by the mean quality. Returns income and skiers per second over the step.
+  function stepSlope(i, sec) {
+    const st = S.pisten[PISTEN[i].id], c = cellsOf(i), V = E.view(S, i);
+    const q0 = meanQ(c);
+    E.ageSlope(V, c, sec);
+    const q = (q0 + meanQ(c)) / 2;
+    st.rating = clamp(st.rating + (1 + 4 * q - st.rating) * (1 - Math.exp(-sec / 300)), 1, 5);
+    V.rating = st.rating;
+    const rate = E.skierRate(V, st.rating);
+    return { inc: rate * E.ticket(V) * E.payFactor(q), rate };
+  }
+  let bgAcc = 0;
+  function stepBackground(dt) {
+    bgAcc += dt;
+    if (bgAcc < 1) return;
+    let bg = 0;
+    for (const i of openSlopes()) {
+      if (i === S.piste) continue;
+      const r = stepSlope(i, bgAcc);
+      gain(r.inc * bgAcc);
+      S.stats.skier += r.rate * bgAcc;
+      G.slopeInc[PISTEN[i].id] = r.inc;
+      bg += r.inc;
+    }
+    G.bg = bg;
+    bgAcc = 0;
   }
 
   // Time away: no sprites, just the steady state of the economy.
@@ -250,12 +327,15 @@
     sec = Math.min(sec, MAX_AWAY);
     if (!(sec > 1)) return;
     S.stats.longestAway = Math.max(S.stats.longestAway, sec);
-    const q = E.quality(S);
-    const aged = E.ageSlope(S, S.piste, Array.from(grid), sec);
-    for (let i = 0; i < N; i++) grid[i] = clamp(aged[i], -1, 1);
-    S.rating += (1 + 4 * q - S.rating) * (1 - Math.exp(-sec / 300));
-    const earned = E.idleIncome(S) * sec;
-    const skierCount = E.skierRate(S, S.rating) * sec;
+    const q = E.quality(E.view(S, S.piste));
+    // All opened slopes run, the shown one too. Steps grow with time, because the snow changes most at the start.
+    let t = 0, earned = 0, skierCount = 0;
+    while (t < sec) {
+      const dt = Math.min(sec - t, Math.max(1, t * 0.05));
+      for (const i of openSlopes()) { const r = stepSlope(i, dt); earned += r.inc * dt; skierCount += r.rate * dt; }
+      t += dt;
+    }
+    for (let i = 0; i < N; i++) grid[i] = clamp(grid[i], -1, 1);
     gain(earned);
     S.stats.skier += skierCount;
     recompute();
@@ -263,9 +343,9 @@
       const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
       const away = h ? `${h} Std. ${m} Min.` : `${m} Min.`;
       const stupid = Math.max(1, Math.round(skierCount * 0.003));
-      modal("⛷️ Willkommen zurück!", `<p>Du warst ${away} weg. In der Zeit sind <b>${fmt(skierCount)}</b> Leute deine Piste runtergefahren. ${fmt(stupid)} davon absichtlich rückwärts.</p>
+      modal("⛷️ Willkommen zurück!", `<p>Du warst ${away} weg. In der Zeit sind <b>${fmt(skierCount)}</b> Leute ${S.maxPiste ? "deine Pisten" : "deine Piste"} runtergefahren. ${fmt(stupid)} davon absichtlich rückwärts.</p>
         <p class="big-number">+${fmt(earned)} €</p>
-        <p class="muted small">Pistenqualität ohne dich: ${Math.round(q * 100)} %. ${q < 0.5 ? "Das Personal braucht Verstärkung. Oder einen Kamm." : q < 0.85 ? "Geht so. Wische mal drüber." : "Sauber. Das Personal hat dich nicht vermisst."}</p>`,
+        <p class="muted small">${esc(G.piste.name)} ohne dich: ${Math.round(q * 100)} %. ${q < 0.5 ? "Das Personal braucht Verstärkung. Oder einen Kamm." : q < 0.85 ? "Geht so. Wische mal drüber." : "Sauber. Das Personal hat dich nicht vermisst."}</p>`,
       [{ text: "Weiter präparieren", primary: true }]);
     }
   }
@@ -453,7 +533,7 @@
     }
     if (left <= 0) {
       if (event.kontrolle) {
-        S.rating = Math.max(1, S.rating - 0.4);
+        curSt().rating = Math.max(1, curSt().rating - 0.4);
         toast("📋 <b>Kontrolle nicht bestanden.</b> Bußgeld: ein Kasten Bier für das Landratsamt. Die Bewertung leidet.", "bad", true);
       }
       event = null;
@@ -600,7 +680,7 @@
   const TIPS = [
     "Tipp: Zieh eine ganze Bahn von oben bis unten.", "Tipp: Tipp gestürzte Skifahrer an. Sie geben Trinkgeld.",
     "Tipp: Mehr Lifte = mehr Geld, aber auch mehr Buckel.", "Tipp: Personal präpariert auch, wenn die App zu ist.",
-    "Tipp: Fang die goldene Schneeflocke ✨.", "Tipp: Tipp Müll und Murmeltiere von der Piste.",
+    "Tipp: Fang die goldene Schneeflocke ✨.", "Tipp: Alle offenen Pisten verdienen gleichzeitig. Auch die, die du gerade nicht siehst.", "Tipp: Tipp Müll und Murmeltiere von der Piste.",
   ];
   let tipShown = false;
   function updateToasts(dt) {
@@ -655,13 +735,14 @@
     if (buyMode === "max") return Math.max(1, E.maxAffordable(base, owned, S.money));
     return Number(buyMode);
   }
+  // Lifts and staff belong to the shown slope.
   function buyUnit(kind, item) {
-    const owned = S[kind][item.id] || 0;
-    const n = buyCount(item.baseCost, owned);
-    const cost = kind === "lifte" ? E.liftCost(S, item, n) : E.personalCost(S, item, n);
+    const st = curSt(), owned = st[kind][item.id] || 0;
+    const n = buyCount(E.unitBase(G.V, kind, item), owned);
+    const cost = kind === "lifte" ? E.liftCost(G.V, item, n) : E.personalCost(G.V, item, n);
     if (S.money < cost) return;
     S.money -= cost;
-    S[kind][item.id] = owned + n;
+    st[kind][item.id] = owned + n;
     recompute(); renderShop(); save();
   }
   function buyTool() {
@@ -682,20 +763,15 @@
     if (i > S.maxPiste) {
       if (i !== S.maxPiste + 1 || S.money < p.cost) return;
       S.money -= p.cost; S.maxPiste = i;
-      toast(`🎉 <b>${esc(p.name)}</b> eröffnet! ${esc(p.desc)}`, "trophy", true);
+      S.pisten[p.id] = E.freshSlope();
+      cells[p.id] = roughCells(new Float32Array(N));
+      toast(`🎉 <b>${esc(p.name)}</b> eröffnet! ${esc(p.desc)} Sie braucht eigene Lifte und eigenes Personal.`, "trophy", true);
     }
-    // Each slope keeps its state. A slope you go back to gets bumps (and staff care) exactly as fast
-    // as if you had stayed (E.ageSlope), so switching never makes extra bumps to groom for money.
-    // Only a new slope starts rough.
-    const saved = S.grids[p.id];
-    S.grids[PISTEN[S.piste].id] = { q: Array.from(grid, (v) => Math.round(v * 100)), t: Date.now() };
+    // Every slope runs all the time (stepSlope()), so switching only changes which one you see.
+    cells[PISTEN[S.piste].id] = Float32Array.from(grid);
     S.piste = i;
-    if (!saved) { roughSlope(); S.rating = Math.min(S.rating, 3.5); }
-    else {
-      const aged = E.ageSlope(S, i, saved.q.map((v) => v / 100), Math.min(MAX_AWAY, Math.max(0, (Date.now() - saved.t) / 1000)));
-      aged.forEach((v, k) => { grid[k] = clamp(v, -1, 1); });
-    }
-    delete S.grids[p.id];          // the current slope lives in S.grid
+    grid.set(cells[p.id]);
+    delete cells[p.id];            // the shown slope lives in `grid`
     obstacles.clear(); skiers.length = 0;
     recompute(); renderShop(); save();
     showPage("piste");
@@ -735,13 +811,14 @@
   function renderShop() {
     const page = currentPage;
     if (page === "personal" || page === "lifte") {
+      const st = curSt();
       for (const { li, item } of rows[page]) {
-        const owned = S[page][item.id] || 0;
-        const visible = owned > 0 || S.allTotal >= item.baseCost * 0.4 || item === (page === "lifte" ? LIFTE : PERSONAL)[0];
+        const owned = st[page][item.id] || 0;
+        const visible = owned > 0 || S.allTotal >= E.unitBase(G.V, page, item) * 0.4 || item === (page === "lifte" ? LIFTE : PERSONAL)[0];
         li.classList.toggle("hidden", !visible);
         if (!visible) continue;
-        const n = buyCount(item.baseCost, owned);
-        const cost = page === "lifte" ? E.liftCost(S, item, n) : E.personalCost(S, item, n);
+        const n = buyCount(E.unitBase(G.V, page, item), owned);
+        const cost = page === "lifte" ? E.liftCost(G.V, item, n) : E.personalCost(G.V, item, n);
         setText(li.querySelector(".count"), owned ? `×${owned}` : "");
         const info = page === "lifte"
           ? `+${fmt(item.cap * E.mult(S, "liftMult"))} Skifahrer/s pro Lift`
@@ -753,8 +830,9 @@
         li.classList.toggle("can", S.money >= cost);
       }
       const q = G.qEq;
-      const html = `<div class="row"><span>Pflege durch Personal</span><b>${fmt(G.P)} Felder/s</b></div>
-        <div class="row"><span>Abnutzung durch Skifahrer</span><b>${fmt(E.wear(S))} Felder/s</b></div>
+      const html = `<div class="row"><b style="color:${G.piste.farbe}">⬤ ${esc(G.piste.name)}</b><span class="muted small">nur für diese Piste</span></div>
+        <div class="row"><span>Pflege durch Personal</span><b>${fmt(G.P)} Felder/s</b></div>
+        <div class="row"><span>Abnutzung durch Skifahrer</span><b>${fmt(E.wear(G.V))} Felder/s</b></div>
         <div class="qbar"><div style="width:${Math.round(q * 100)}%"></div></div>
         <div class="row muted small"><span>Qualität ohne dich</span><span>${Math.round(q * 100)} %</span></div>
         <div class="row muted small"><span>Skifahrer</span><span>${fmt(G.R)} pro Sekunde</span></div>`;
@@ -801,7 +879,12 @@
         li.classList.toggle("current", i === S.piste);
         li.classList.toggle("locked", !open && !next);
         li.classList.toggle("can", next && S.money >= item.cost);
-        setText(li.querySelector(".item-info"), open || next ? `Ticket ${fmt(item.ticket)} € · Härte ×${fmt(item.haerte)}` : "Erst die Piste davor eröffnen.");
+        let info = "Erst die Piste davor eröffnen.";
+        if (open) {
+          const lifts = E.liftUnits(E.view(S, i)), q = meanQ(cellsOf(i));
+          info = `Qualität ${Math.round(q * 100)} % · ${fmt(G.slopeInc[item.id] || 0)} €/s · ${lifts} ${lifts === 1 ? "Lift" : "Lifte"}`;
+        } else if (next) info = `Ticket ${fmt(item.ticket)} € · Härte ×${fmt(item.haerte)} · Lifte kosten ×${fmt(item.preis)}`;
+        setText(li.querySelector(".item-info"), info);
         setText(li.querySelector(".item-name").firstChild, open || next ? item.name : "??? (noch zugeschneit)");
         if (i === S.piste) { setHtml(btn, "Hier bist du"); btn.disabled = true; btn.className = "buy alt"; }
         else if (open) { setHtml(btn, "Wechseln"); btn.disabled = false; btn.className = "buy alt"; }
@@ -820,8 +903,9 @@
     const canTool = WERKZEUGE[S.tool + 1] && S.money >= WERKZEUGE[S.tool + 1].cost;
     const canUp = UPGRADES.some((u) => !S.upgrades.includes(u.id) && E.upgradeAvailable(S, u) && S.money >= u.cost);
     $("dot-geraete").classList.toggle("hidden", !(canTool || canUp));
-    $("dot-personal").classList.toggle("hidden", !PERSONAL.some((p) => S.money >= E.personalCost(S, p) && (S.personal[p.id] || S.allTotal >= p.baseCost * 0.4)));
-    $("dot-lifte").classList.toggle("hidden", !LIFTE.some((l) => S.money >= E.liftCost(S, l) && (S.lifte[l.id] || S.allTotal >= l.baseCost * 0.4)));
+    const st = curSt();
+    $("dot-personal").classList.toggle("hidden", !PERSONAL.some((p, k) => S.money >= E.personalCost(G.V, p) && (!k || st.personal[p.id] || S.allTotal >= p.baseCost * 0.4)));
+    $("dot-lifte").classList.toggle("hidden", !LIFTE.some((l, k) => S.money >= E.liftCost(G.V, l) && (!k || st.lifte[l.id] || S.allTotal >= E.unitBase(G.V, "lifte", l) * 0.4)));
     const np = PISTEN[S.maxPiste + 1];
     const season = S.maxPiste >= 3 && E.flakesTotal(S.allTotal) - S.flakes >= Math.max(1, S.flakes * 0.5);
     $("dot-gebiet").classList.toggle("hidden", !(np && S.money >= np.cost) && !season);
@@ -873,6 +957,12 @@
     $("stats").innerHTML = list.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("");
   }
   function checkAchievements() {
+    // Achievements count lifts and staff of all slopes together.
+    G.lifte = {}; G.personal = {};
+    for (const st of Object.values(S.pisten)) {
+      for (const k of ["lifte", "personal"]) for (const [id, n] of Object.entries(st[k])) G[k][id] = (G[k][id] || 0) + n;
+    }
+    G.rating = curSt().rating;
     for (const a of ACHIEVEMENTS) {
       if (S.achievements.includes(a.id)) continue;
       let ok = false;
@@ -891,7 +981,7 @@
       const keep = { allTotal: S.allTotal, achievements: S.achievements, stats: S.stats, flakes: S.flakes + newF, welcome: true, settings: S.settings, buyMode: S.buyMode };
       S = Object.assign(freshState(), keep);
       S.stats.saisons++;
-      roughSlope(); obstacles.clear(); skiers.length = 0; boosts.length = 0; event = null;
+      loadCells(); obstacles.clear(); skiers.length = 0; boosts.length = 0; event = null; G.bg = 0; G.slopeInc = {};
       recompute(); buildLists(); save(); showPage("piste");
       toast("❄️ <b>Neue Saison!</b> Hier ist dein Kamm. Er hat dich vermisst.", "trophy", true);
     } }]);
@@ -911,6 +1001,7 @@
       <li>Skifahrer zahlen unten an der Kasse. Je glatter die Piste, desto mehr. Auf Buckeln <b>stürzen</b> sie: tipp drauf und hilf ihnen auf.</li>
       <li><b>Tippe</b> Müll und Murmeltiere weg. Fang die <b>goldene Schneeflocke</b> ✨.</li>
       <li>Kauf <b>Lifte</b> (mehr Skifahrer) und <b>Personal</b> (präpariert, auch wenn die App zu ist). Mehr Skifahrer machen aber auch mehr Buckel.</li>
+      <li>Jede <b>Piste</b> hat eigene Lifte und eigenes Personal. Alle offenen Pisten verdienen gleichzeitig Geld.</li>
       <li>Irgendwann kaufst du eine echte Pistenraupe. Irgendwann.</li></ul>`,
     [{ text: "Los, kämmen!", primary: true, fn: () => { S.welcome = true; save(); } }]);
   }
@@ -930,6 +1021,7 @@
     // Boosts run out.
     for (let i = boosts.length - 1; i >= 0; i--) if (now > boosts[i].until) { boosts.splice(i, 1); recompute(); }
     simulate(dt);
+    stepBackground(dt);
     updateFx(dt);
     updateToasts(dt);
     // Timers for random things. They only run while the slope page is open (no events in the background).
@@ -950,8 +1042,8 @@
   function updateHud() {
     setText($("money"), fmt(S.money));
     setText($("income"), fmt(G.income));
-    setText($("stars"), stars(S.rating));
-    setText($("rating"), S.rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+    setText($("stars"), stars(curSt().rating));
+    setText($("rating"), curSt().rating.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
     setText($("quality"), `${Math.round(G.quality * 100)} %`);
     $("quality").style.color = G.quality < 0.35 ? "#ef5b5b" : G.quality < 0.75 ? "#ffb703" : "#4cc38a";
     setText($("slope-name"), `${G.piste.name} · ${fmt(G.T)} € pro Fahrt`);
@@ -994,5 +1086,5 @@
   if (!S.welcome) help();
   requestAnimationFrame(frame);
   // For tests in the browser console.
-  window.__pistenkamm = { S: () => S, G, grid, save, startEvent, spawnFlake, spawnObstacle, catchUp, obstacles, skiers, crash };
+  window.__pistenkamm = { S: () => S, G, grid, cells, save, startEvent, spawnFlake, spawnObstacle, catchUp, obstacles, skiers, crash, setPiste };
 })();

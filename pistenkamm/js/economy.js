@@ -45,13 +45,13 @@
   const quality = (S) => steadyQ(helperEff(S), wear(S));
   // Ages one slope for `sec` seconds: staff grooms, skiers wear. Exact solution per cell of
   // dq/dt = (P/n)(1 - q) - (W/n) q, so a slope that is not shown changes exactly as fast as one that is.
-  // `cells` is an array of q values; `pisteIndex` picks the slope (its haerte and wear).
-  function ageSlope(S, pisteIndex, cells, sec) {
-    const view = Object.assign({}, S, { piste: pisteIndex });
-    const P = helperEff(view), W = wear(view);
+  // `V` is a view of one slope (see view()). `cells` (array of q values) is changed in place.
+  function ageSlope(V, cells, sec) {
+    const P = helperEff(V), W = wear(V);
     if (!(sec > 0) || P + W <= 0) return cells;
     const target = P / (P + W), k = 1 - Math.exp(-((P + W) / cells.length) * sec);
-    return cells.map((q) => q + (target - q) * k);
+    for (let i = 0; i < cells.length; i++) cells[i] += (target - cells[i]) * k;
+    return cells;
   }
   const ticket = (S, boost = 1) => piste(S).ticket * mult(S, "ticketMult") * (1 + FLAKE_BONUS * (S.flakes || 0)) * boost;
   const ratingFactor = (rating) => 0.3 + 0.7 * Math.max(0, Math.min(1, (rating - 1) / 4));
@@ -73,9 +73,11 @@
     const bahnen = (toolRate / SWIPE_CELLS) * 14 >= BAHN_MIN ? 1 / BAHN_COOLDOWN : 0;
     return skierIncome(S, q) + groomed * groomValue(S, idle) + bahnen * bahnBonus(S, idle);
   }
-  // Lifts and staff are bought per slope. On a dearer slope they cost `preis` times more.
-  const liftCost = (S, l, n = 1) => geo(l.baseCost * piste(S).preis, S.lifte[l.id] || 0, n);
-  const personalCost = (S, p, n = 1) => geo(p.baseCost * piste(S).preis, S.personal[p.id] || 0, n);
+  // Lifts and staff are bought per slope. A lift on a dearer slope costs `preis` times more.
+  // Staff has the same price everywhere, but a hard slope (haerte) needs more of it.
+  const unitBase = (S, kind, item) => item.baseCost * (kind === "lifte" ? piste(S).preis : 1);
+  const liftCost = (S, l, n = 1) => geo(unitBase(S, "lifte", l), S.lifte[l.id] || 0, n);
+  const personalCost = (S, p, n = 1) => geo(unitBase(S, "personal", p), S.personal[p.id] || 0, n);
   function geo(base, owned, n) {
     // Price of n units when `owned` are already bought.
     return base * Math.pow(COST_GROWTH, owned) * (Math.pow(COST_GROWTH, n) - 1) / (COST_GROWTH - 1);
@@ -126,7 +128,7 @@
   return {
     COST_GROWTH, BASE_CAP, GROOM_PAY, BAHN_PAY, BAHN_MIN, BAHN_COOLDOWN, bahnBonus, groomValue, FLAKE_BASE, FLAKE_BONUS,
     mult, sum, piste, tool, toolPower, toolRadius, helperRaw, helperEff, liftUnits, capacity, crowd, wear, steadyQ, quality, ageSlope,
-    ticket, ratingFactor, skierRate, payFactor, skierIncome, idleIncome, activeIncome, liftCost, personalCost, maxAffordable,
+    ticket, ratingFactor, skierRate, payFactor, skierIncome, idleIncome, activeIncome, unitBase, liftCost, personalCost, maxAffordable,
     upgradeAvailable, flakesTotal, freshEconomyState, freshSlope, view, totalIdle, fmt,
   };
 });
