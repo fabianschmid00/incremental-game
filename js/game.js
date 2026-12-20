@@ -3,9 +3,8 @@
 
 (() => {
   const SAVE_KEY = "noteshredder-save-v1";
-  const COST_GROWTH = 1.15;
-  const OFFLINE_CAP_S = 8 * 3600;
-  const DIPLOMA_BASE = 1e6;
+  const COST_GROWTH = 1.18;
+  const DIPLOMA_BASE = 1e11;
   const OWN_BONUS = 5;
   const GIFT_BONUS = 3;
   const MAX_INBOX = 20;
@@ -440,7 +439,7 @@
       ["Notizen geschreddert", S.stats.notesShredded], ["Eigene Notizen geschreddert", S.stats.ownShredded],
       ["Geworfene Notizen geschreddert", S.stats.giftsShredded], ["Notizen geworfen", S.stats.giftsSent],
       ["Abschlussprüfungen zerstört", S.stats.bossesBeaten], ["Risse", S.stats.clicks],
-      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Master-Notizen geschreddert", S.stats.masterShredded], ["Memes gesammelt", memeProgress()], ["Abschlüsse", S.stats.graduations],
+      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Master-Notizen geschreddert", S.stats.masterShredded], ["Abschlüsse", S.stats.graduations],
     ];
     const ul = $("stats");
     ul.textContent = "";
@@ -628,22 +627,33 @@
       if (raw) S = mergeSave(JSON.parse(raw));
     } catch (e) { S = freshState(); }
   }
-  function offlineProgress() {
+  // The game keeps running while the app is closed: on return, add the missed time.
+  function awayText(sec) {
+    const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+    return d ? `${d} T ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+  }
+  function catchUp(sec) {
     recompute();
-    const dt = Math.min(OFFLINE_CAP_S, (Date.now() - S.lastSave) / 1000);
-    if (dt > 30 && G.sps > 0) {
-      const earned = G.sps * dt;
-      gain(earned);
-      toast(`💤 Während du weg warst, haben deine Schredder ${fmt(earned)} Schnipsel gemacht.`);
-    }
+    if (sec < 1 || G.sps <= 0) return;
+    const earned = G.sps * sec;
+    gain(earned);
+    if (sec >= 60) toast(`💤 Du warst ${awayText(sec)} weg. Deine Schredder haben ${fmt(earned)} Schnipsel gemacht.`);
+  }
+  function offlineProgress() {
+    catchUp(Math.max(0, (Date.now() - S.lastSave) / 1000));
   }
 
   // ---------- main loop ----------
   let last = performance.now();
+  let lastWall = Date.now();
   let uiTimer = 0;
   function frame(now) {
-    const dt = Math.min(1, (now - last) / 1000);
+    let dt = Math.min(1, (now - last) / 1000);
     last = now;
+    // Browsers pause hidden pages. Add the paused time from the wall clock.
+    const wall = Date.now(), wallDt = (wall - lastWall) / 1000;
+    lastWall = wall;
+    if (wallDt > 2) { catchUp(wallDt); dt = 0; }
     gain(G.sps * dt);
     if (G.boss) bossDmgBuffer += G.sps * 0.25 * dt;
     drawFx(dt);
@@ -769,6 +779,8 @@
       $("chat").value = "";
     });
     window.addEventListener("beforeunload", save);
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
     setInterval(save, 10000);
     setInterval(checkAchievements, 1000);
   }

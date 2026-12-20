@@ -150,16 +150,16 @@ const SUBJECT_COLORS = {
 
 // Automatische Schredder. cps = Schnipsel pro Sekunde für eine Einheit.
 const SHREDDERS = [
-  { id: "cat",       name: "Gelangweilte Katze",      icon: "🐈", baseCost: 15,     cps: 0.1,    desc: "Wirft deine Notizen vom Tisch und schaut dir dabei in die Augen." },
-  { id: "sibling",   name: "Kleiner Bruder",          icon: "🧒", baseCost: 100,    cps: 1,      desc: "Zerreißt alles mit Schrift drauf. Auch Verträge. Auch Geldscheine." },
-  { id: "dog",       name: "Hausaufgaben-Hund",       icon: "🐕", baseCost: 1100,   cps: 8,      desc: "„Der Hund hat sie gefressen.“ Jetzt endlich keine Lüge mehr." },
-  { id: "office",    name: "Büroschredder",           icon: "🗄️", baseCost: 12000,  cps: 47,     desc: "Klassischer Streifenschnitt. Hat schon mal eine Krawatte gefressen." },
-  { id: "crosscut",  name: "Partikelschnitt-Schredder", icon: "✂️", baseCost: 130000, cps: 260,  desc: "Macht Konfetti. Deine Kritzeleien sind nun für immer sicher." },
-  { id: "chipper",   name: "Häcksler vom Hausmeister", icon: "🌲", baseCost: 1.4e6,  cps: 1400,  desc: "Der Hausmeister fragt nicht. Der Hausmeister häckselt." },
-  { id: "furnace",   name: "Klausur-Verbrennungsofen", icon: "🔥", baseCost: 2e7,    cps: 7800,   desc: "Verbrennt Notizen bei 451 °F. Riecht nach Freiheit und Textmarker." },
-  { id: "teacher",   name: "Erschöpfte Lehrkraft",    icon: "🧑‍🏫", baseCost: 3.3e8, cps: 44000,  desc: "Sammelt Zettel ein, die im Unterricht rumgehen. Liest sie laut vor. Vernichtet sie." },
-  { id: "blackhole", name: "Papier-Schwarzes-Loch",   icon: "🕳️", baseCost: 5.1e9,  cps: 260000, desc: "Spaghettifiziert ganze Ordner. Auch die Spaghetti von gestern." },
-  { id: "forget",    name: "Sommerferien",            icon: "🏖️", baseCost: 7.5e10, cps: 1.6e6,  desc: "Löscht sämtliches Wissen aus dem Universum. In nur 6 Wochen." },
+  { id: "cat",       name: "Gelangweilte Katze",      icon: "🐈", baseCost: 20,     cps: 0.1,    desc: "Wirft deine Notizen vom Tisch und schaut dir dabei in die Augen." },
+  { id: "sibling",   name: "Kleiner Bruder",          icon: "🧒", baseCost: 300,    cps: 1,      desc: "Zerreißt alles mit Schrift drauf. Auch Verträge. Auch Geldscheine." },
+  { id: "dog",       name: "Hausaufgaben-Hund",       icon: "🐕", baseCost: 7000,   cps: 8,      desc: "„Der Hund hat sie gefressen.“ Jetzt endlich keine Lüge mehr." },
+  { id: "office",    name: "Büroschredder",           icon: "🗄️", baseCost: 95000,  cps: 47,     desc: "Klassischer Streifenschnitt. Hat schon mal eine Krawatte gefressen." },
+  { id: "crosscut",  name: "Partikelschnitt-Schredder", icon: "✂️", baseCost: 2.1e06, cps: 260,  desc: "Macht Konfetti. Deine Kritzeleien sind nun für immer sicher." },
+  { id: "chipper",   name: "Häcksler vom Hausmeister", icon: "🌲", baseCost: 4.2e07,  cps: 1400,  desc: "Der Hausmeister fragt nicht. Der Hausmeister häckselt." },
+  { id: "furnace",   name: "Klausur-Verbrennungsofen", icon: "🔥", baseCost: 7.8e08,    cps: 7800,   desc: "Verbrennt Notizen bei 451 °F. Riecht nach Freiheit und Textmarker." },
+  { id: "teacher",   name: "Erschöpfte Lehrkraft",    icon: "🧑‍🏫", baseCost: 1.45e10, cps: 44000,  desc: "Sammelt Zettel ein, die im Unterricht rumgehen. Liest sie laut vor. Vernichtet sie." },
+  { id: "blackhole", name: "Papier-Schwarzes-Loch",   icon: "🕳️", baseCost: 2.6e11,  cps: 260000, desc: "Spaghettifiziert ganze Ordner. Auch die Spaghetti von gestern." },
+  { id: "forget",    name: "Sommerferien",            icon: "🏖️", baseCost: 4.2e12, cps: 1.6e6,  desc: "Löscht sämtliches Wissen aus dem Universum. In nur 6 Wochen." },
 ];
 
 // type: click, clickMult, clickSps, critChance, friendBonus, globalMult, shredderMult
@@ -167,19 +167,19 @@ const UPGRADES = [
   { id: "nails",     name: "Lange Fingernägel",      icon: "💅", cost: 50,     type: "click", value: 1,   desc: "+1 Reißkraft. Slay." },
   { id: "ruler",     name: "Geschärftes Lineal",     icon: "📏", cost: 400,    type: "click", value: 4,   desc: "+4 Reißkraft. Eigentlich verboten." },
   { id: "coffee",    name: "Dreifacher Espresso",    icon: "☕", cost: 2500,   type: "clickMult", value: 2, desc: "Reißkraft ×2. Dein Herz klingt jetzt wie Techno." },
-  { id: "scissors",  name: "Kinderschere",           icon: "✂️", cost: 15000,  type: "click", value: 40,  desc: "+40 Reißkraft. Abgerundete Spitze, unbegrenzte Wut." },
-  { id: "rage",      name: "Klausurwut",             icon: "😤", cost: 1e5,    type: "clickMult", value: 2, desc: "Reißkraft ×2. Wer hat diese Aufgabe 3c erfunden?!" },
-  { id: "pct",       name: "Gehirn-Synapsen",        icon: "🔗", cost: 5e5,    type: "clickSps", value: 0.01, desc: "Jeder Riss bringt zusätzlich 1 % deiner Schnipsel/s." },
-  { id: "katana",    name: "Bleistift-Katana",       icon: "🗡️", cost: 3e6,    type: "clickMult", value: 3, desc: "Reißkraft ×3. Nur echt mit HB-Klinge." },
-  { id: "pct2",      name: "Spickzettel-Synergie",   icon: "🧠", cost: 5e7,    type: "clickSps", value: 0.02, desc: "Jeder Riss bringt weitere 2 % deiner Schnipsel/s." },
+  { id: "scissors",  name: "Kinderschere",           icon: "✂️", cost: 30000,  type: "click", value: 40,  desc: "+40 Reißkraft. Abgerundete Spitze, unbegrenzte Wut." },
+  { id: "rage",      name: "Klausurwut",             icon: "😤", cost: 300000,    type: "clickMult", value: 2, desc: "Reißkraft ×2. Wer hat diese Aufgabe 3c erfunden?!" },
+  { id: "pct",       name: "Gehirn-Synapsen",        icon: "🔗", cost: 3e06,    type: "clickSps", value: 0.01, desc: "Jeder Riss bringt zusätzlich 1 % deiner Schnipsel/s." },
+  { id: "katana",    name: "Bleistift-Katana",       icon: "🗡️", cost: 3e07,    type: "clickMult", value: 3, desc: "Reißkraft ×3. Nur echt mit HB-Klinge." },
+  { id: "pct2",      name: "Spickzettel-Synergie",   icon: "🧠", cost: 1e09,    type: "clickSps", value: 0.02, desc: "Jeder Riss bringt weitere 2 % deiner Schnipsel/s." },
   { id: "lucky",     name: "Glücks-Radiergummi",     icon: "🍀", cost: 8000,   type: "critChance", value: 0.05, desc: "5 % Chance auf einen kritischen Riss (10× Schaden)." },
-  { id: "lucky2",    name: "Goldener Radiergummi",   icon: "✨", cost: 8e6,    type: "critChance", value: 0.07, desc: "+7 % kritische Risse. Riecht nach Erdbeere." },
+  { id: "lucky2",    name: "Goldener Radiergummi",   icon: "✨", cost: 1e08,    type: "critChance", value: 0.07, desc: "+7 % kritische Risse. Riecht nach Erdbeere." },
   { id: "group1",    name: "Klassenchat",            icon: "💬", cost: 5000,   type: "friendBonus", value: 0.05, desc: "+5 % Freundesbonus pro Person online. 847 ungelesene Nachrichten." },
-  { id: "group2",    name: "Geteiltes Google Doc",   icon: "📄", cost: 5e6,    type: "friendBonus", value: 0.10, desc: "+10 % Freundesbonus pro Person online. Einer schreibt, fünf gucken." },
-  { id: "highlight", name: "Textmarker-Überdosis",   icon: "🖍️", cost: 2e5,    type: "globalMult", value: 1.5, desc: "Alle Produktion ×1,5. Wenn alles markiert ist, ist nichts markiert." },
-  { id: "allnight",  name: "Nachtschicht",           icon: "🌙", cost: 2e8,    type: "globalMult", value: 2,  desc: "Alle Produktion ×2. Schlaf ist was für Leute ohne Klausur." },
-  { id: "finals",    name: "Prüfungsphase",          icon: "📚", cost: 2e10,   type: "globalMult", value: 2,  desc: "Alle Produktion ×2. Du lebst jetzt in der Bibliothek." },
-  { id: "energy",    name: "Energydrink-Pyramide",   icon: "🥫", cost: 2e12,   type: "globalMult", value: 3,  desc: "Alle Produktion ×3. Du kannst jetzt Farben hören." },
+  { id: "group2",    name: "Geteiltes Google Doc",   icon: "📄", cost: 1e08,    type: "friendBonus", value: 0.10, desc: "+10 % Freundesbonus pro Person online. Einer schreibt, fünf gucken." },
+  { id: "highlight", name: "Textmarker-Überdosis",   icon: "🖍️", cost: 3e06,    type: "globalMult", value: 1.5, desc: "Alle Produktion ×1,5. Wenn alles markiert ist, ist nichts markiert." },
+  { id: "allnight",  name: "Nachtschicht",           icon: "🌙", cost: 5e09,    type: "globalMult", value: 2,  desc: "Alle Produktion ×2. Schlaf ist was für Leute ohne Klausur." },
+  { id: "finals",    name: "Prüfungsphase",          icon: "📚", cost: 2e12,   type: "globalMult", value: 2,  desc: "Alle Produktion ×2. Du lebst jetzt in der Bibliothek." },
+  { id: "energy",    name: "Energydrink-Pyramide",   icon: "🥫", cost: 5e14,   type: "globalMult", value: 3,  desc: "Alle Produktion ×3. Du kannst jetzt Farben hören." },
 ];
 
 // Jeder Schredder bekommt ×2-Upgrades bei 10, 25, 50 und 100 Stück.
@@ -218,8 +218,6 @@ const ACHIEVEMENTS = [
   { id: "ipad",     name: "Ups, 800 €",            desc: "Schreddere aus Versehen ein iPad.",          check: (s) => s.stats.ipads >= 1 },
   { id: "ipad5",    name: "Apple hasst diesen Trick", desc: "Schreddere 5 iPads.",                      check: (s) => s.stats.ipads >= 5 },
   { id: "master",   name: "Master of Desaster",    desc: "Schreddere eine seltene Master-Notiz.",      check: (s) => s.stats.masterShredded >= 1 },
-  { id: "memes",    name: "Meme-Lord",             desc: "Schreddere jedes Meme aus dem Klassenchat mindestens einmal.",
-    check: (s) => MEMES.length > 0 && MEMES.every((m) => s.memes && s.memes[m.file]) },
   { id: "clicks",   name: "Sehnenscheiden­entzündung", desc: "Reiße 5.000 Mal.",                        check: (s) => s.stats.clicks >= 5000 },
 ];
 
