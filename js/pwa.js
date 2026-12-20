@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
   }
   const $ = (id) => document.getElementById(id);
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
