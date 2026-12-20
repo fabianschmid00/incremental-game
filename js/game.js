@@ -28,6 +28,7 @@
   const G = { sps: 0, click: 1, mult: 1, friendsOnline: 0, crit: 0, players: [], boss: null };
   let buyMode = "1";
   let current = null; // current note on the desk
+  let invite = null;  // room code and broker from an invite link
 
   // ---------- formatting ----------
   const SUFFIX = ["", "Tsd.", "Mio.", "Mrd.", "Bio.", "Brd.", "Trio.", "Trd.", "Quadr.", "Quadrd.", "Quint.", "Quintd."];
@@ -444,7 +445,7 @@
       $("room-code").textContent = st.code || "";
       $("mp-status").textContent = on ? (st.isHost ? "Du bist der Host. Lass diesen Tab offen, damit deine Freunde verbunden bleiben." : "Mit dem Host verbunden.") : st.text;
       $("chat").disabled = !on; $("chat-send").disabled = !on;
-      if (on && st.isHost) history.replaceState(null, "", "#room=" + st.code);
+      if (on && st.isHost) history.replaceState(null, "", "#room=" + st.code + "&b=" + st.broker);
       if (!on) history.replaceState(null, "", location.pathname + location.search);
     });
     Net.on("players", (list) => {
@@ -706,11 +707,15 @@
     $("name").value = S.name;
     $("name").addEventListener("input", () => { S.name = $("name").value.trim().slice(0, 20); });
     $("host").addEventListener("click", () => Net.host());
-    $("join").addEventListener("click", () => Net.join($("join-code").value));
-    $("join-code").addEventListener("keydown", (e) => { if (e.key === "Enter") Net.join($("join-code").value); });
+    const joinNow = () => {
+      const code = $("join-code").value.trim().toUpperCase();
+      Net.join(code, invite && invite.code === code ? invite.broker : undefined);
+    };
+    $("join").addEventListener("click", joinNow);
+    $("join-code").addEventListener("keydown", (e) => { if (e.key === "Enter") joinNow(); });
     $("leave").addEventListener("click", () => Net.leave());
     $("copy-link").addEventListener("click", () => {
-      const url = location.origin + location.pathname + "#room=" + Net.code;
+      const url = location.origin + location.pathname + "#room=" + Net.code + "&b=" + Net.broker;
       navigator.clipboard.writeText(url).then(() => toast("Einladungslink kopiert!"), () => toast(url));
     });
     $("chat-form").addEventListener("submit", (e) => {
@@ -740,9 +745,11 @@
     // Auto-join from invite link
     const m = location.hash.match(/room=([A-Za-z0-9]+)/);
     if (m) {
-      $("join-code").value = m[1].toUpperCase();
+      const b = location.hash.match(/b=(\d)/);
+      invite = { code: m[1].toUpperCase(), broker: b ? Number(b[1]) : undefined };
+      $("join-code").value = invite.code;
       if (!S.name) toast("Gib deinen Namen ein und klicke dann auf Beitreten.");
-      else Net.join(m[1]);
+      else Net.join(invite.code, invite.broker);
     }
   }
 

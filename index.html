@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Notiz-Schredder — schreddere deine Mitschriften mit Freunden</title>
-  <meta name="description" content="Ein Incremental-Game über das Schreddern von Lernnotizen. Mit Freunden spielbar über WebRTC.">
+  <meta name="description" content="Ein Incremental-Game über das Schreddern von Lernnotizen. Mit Freunden spielbar.">
   <meta name="theme-color" content="#2b2d42">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -144,7 +144,7 @@
   <div id="welcome" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
     <div class="modal">
       <h2 id="welcome-title">👋 Willkommen beim Notiz-Schredder!</h2>
-      <p>Hol dir das Spiel als App auf deinen Home-Bildschirm. Dann startet es im Vollbild, wie eine echte App. Ganz ohne App Store. Und ohne Lernen.</p>
+      <p>Hol dir das Spiel als App auf deinen Home-Bildschirm. Das klappt auf iPhone <b>und</b> Android. Dann startet es im Vollbild, wie eine echte App. Ganz ohne App Store. Und ohne Lernen.</p>
       <div id="w-ios" class="howto hidden">
         <b>📱 iPhone / iPad (Safari):</b>
         <ol><li>Tippe unten (iPad: oben) auf <b>Teilen</b> <span class="sym">⬆️</span>.</li>
@@ -153,10 +153,11 @@
         <p class="muted small">Klappt nur in Safari. In Chrome auf dem iPhone: Teilen-Button oben rechts.</p>
       </div>
       <div id="w-android" class="howto hidden">
-        <b>🤖 Android (Chrome):</b>
+        <b>🤖 Android (Chrome, Samsung Internet):</b>
         <ol><li>Tippe oben rechts auf das Menü <span class="sym">⋮</span>.</li>
         <li>Tippe auf <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.</li>
-        <li>Bestätige mit <b>Installieren</b>.</li></ol>
+        <li>Bestätige mit <b>Installieren</b> oder <b>Hinzufügen</b>.</li></ol>
+        <p class="muted small">Samsung Internet: Menü <span class="sym">☰</span> unten → <b>Seite hinzufügen zu</b> → <b>Startbildschirm</b>.</p>
       </div>
       <div id="w-desktop" class="howto hidden">
         <b>💻 Computer (Chrome / Edge):</b>
@@ -172,9 +173,9 @@
 
   <div id="toasts" class="toasts"></div>
 
-  <footer class="foot">Mehrspieler läuft direkt von Browser zu Browser über WebRTC (mit <a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a>). Kein Spielserver, keine Accounts, keine Noten.</footer>
+  <footer class="foot">Mehrspieler läuft über einen öffentlichen MQTT-Server, der nur Nachrichten weiterleitet. Kein eigener Spielserver, keine Accounts, keine Noten.</footer>
 
-  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/mqtt.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/net.js"></script>
   <script src="js/game.js"></script>

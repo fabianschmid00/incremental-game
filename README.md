@@ -29,8 +29,12 @@ Im Raum gibt es:
 - **Prüfungen**: Alle paar Minuten erscheint eine Klausur. Schreddert sie zusammen in 45 Sekunden.
 - Aktivitäts-Feed und Chat.
 
-Der Mehrspieler-Modus nutzt WebRTC mit [PeerJS](https://peerjs.com). Der öffentliche PeerJS-Server stellt nur
-die Verbindung her. Danach laufen die Spieldaten direkt zwischen den Browsern. Der Tab des Hosts muss offen bleiben.
+Der Mehrspieler-Modus läuft über einen öffentlichen MQTT-Server (WebSocket auf Port 443, zuerst
+`public.cloud.shiftr.io`, als Ersatz EMQX und HiveMQ). Der Server leitet nur kleine Nachrichten weiter.
+Ein Spieler ist der Host und verwaltet die Spielerliste und die Prüfungen. Verlässt der Host den Raum,
+übernimmt automatisch die Person, die als Nächstes beigetreten ist.
+
+Hinweis: Der Server ist öffentlich. Wer den Raumcode kennt, kann mitlesen. Schreib also nichts Geheimes in den Chat.
 
 ## Auf dem Home-Bildschirm installieren
 
@@ -53,6 +57,6 @@ Dann <http://localhost:8000> öffnen.
 - `css/style.css`: Design
 - `js/data.js`: Notizen, Schredder, Upgrades, Trophäen, Sprüche
 - `js/game.js`: Spiellogik, Oberfläche, Speichern
-- `js/net.js`: WebRTC-Mehrspieler (der Host leitet Nachrichten an alle weiter)
+- `js/net.js`: Mehrspieler über MQTT (der Host leitet Nachrichten an alle weiter)
 - `js/pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/`: Installation als App
-- `vendor/peerjs.min.js`: PeerJS 1.5.5 (MIT-Lizenz)
+- `vendor/mqtt.min.js`: MQTT.js 5 (MIT-Lizenz)

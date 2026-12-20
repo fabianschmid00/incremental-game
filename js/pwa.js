@@ -33,9 +33,12 @@
 
   // Install guide: shown once on the first visit, and again from the settings tab.
   function openWelcome() {
-    $("w-ios").classList.toggle("hidden", !ios);
-    $("w-android").classList.toggle("hidden", !android);
+    // Show the guide for both phone types, so you can also help friends with the other one.
+    // Your own device comes first.
+    $("w-ios").classList.remove("hidden");
+    $("w-android").classList.remove("hidden");
     $("w-desktop").classList.toggle("hidden", ios || android);
+    if (android) $("w-android").after($("w-ios")); else $("w-ios").after($("w-android"));
     $("welcome").classList.remove("hidden");
     $("w-close").focus();
   }
