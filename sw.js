@@ -1,6 +1,6 @@
 // Service worker: lets the game install and start offline.
 // Network first, so a new version on GitHub Pages arrives at once. The cache is the offline fallback.
-const CACHE = "notiz-schredder-v6";
+const CACHE = "notiz-schredder-v7";
 const FILES = [
   "./", "index.html", "css/style.css", "js/data.js", "js/net.js", "js/game.js", "js/pwa.js",
   "vendor/mqtt.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",

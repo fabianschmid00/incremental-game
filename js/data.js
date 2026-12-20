@@ -218,6 +218,8 @@ const ACHIEVEMENTS = [
   { id: "ipad",     name: "Ups, 800 €",            desc: "Schreddere aus Versehen ein iPad.",          check: (s) => s.stats.ipads >= 1 },
   { id: "ipad5",    name: "Apple hasst diesen Trick", desc: "Schreddere 5 iPads.",                      check: (s) => s.stats.ipads >= 5 },
   { id: "master",   name: "Master of Desaster",    desc: "Schreddere eine seltene Master-Notiz.",      check: (s) => s.stats.masterShredded >= 1 },
+  { id: "memes",    name: "Meme-Lord",             desc: "Schreddere jedes Meme aus dem Klassenchat mindestens einmal.",
+    check: (s) => MEMES.length > 0 && MEMES.every((m) => s.memes && s.memes[m.file]) },
   { id: "clicks",   name: "Sehnenscheiden­entzündung", desc: "Reiße 5.000 Mal.",                        check: (s) => s.stats.clicks >= 5000 },
 ];
 
@@ -249,6 +251,15 @@ const IPAD_QUIPS = [
   "📱💥 800 € in 0,3 Sekunden. Persönlicher Rekord!",
   "📱💥 Der Schredder hat sich ein Update gezogen: iShred 17.",
 ];
+
+// Memes aus dem Klassenchat. Jedes Meme: Bild in memes/ und ein Eintrag hier.
+// Beispiel: { file: "memes/kornfuzius.jpg", title: "Kornfuzius spricht" }
+const MEMES = [
+];
+const MEME_CHANCE = 0.06;
+const MEME_BONUS = 3;
+const MEME_QUIPS = ["Meme geschreddert. Der Humor bleibt.", "Das war ein Klassiker. War.", "Screenshot gemacht? Zu spät.",
+  "Dieses Meme ist jetzt Konfetti-Kunst.", "RIP, du wunderschönes Meme."];
 
 // Sprüche für eigene Notizen.
 const OWN_QUIPS = [

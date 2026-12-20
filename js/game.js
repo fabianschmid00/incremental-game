@@ -20,8 +20,8 @@
   function freshState() {
     return {
       v: 1, ...freshRun(), allTotal: 0, diplomas: 0, name: "",
-      stats: { masterShredded: 0, ipads: 0, notesShredded: 0, ownShredded: 0, giftsShredded: 0, giftsSent: 0, bossesBeaten: 0, crits: 0, clicks: 0, graduations: 0 },
-      achievements: {}, myNotes: [], inbox: [], lastSave: Date.now(),
+      stats: { memesShredded: 0, masterShredded: 0, ipads: 0, notesShredded: 0, ownShredded: 0, giftsShredded: 0, giftsSent: 0, bossesBeaten: 0, crits: 0, clicks: 0, graduations: 0 },
+      achievements: {}, memes: {}, myNotes: [], inbox: [], lastSave: Date.now(),
     };
   }
   let S = freshState();
@@ -96,6 +96,12 @@
     } else if (S.stats.notesShredded >= 5 && Math.random() < IPAD_CHANCE) {
       const ip = IPAD_NOTES[Math.floor(Math.random() * IPAD_NOTES.length)];
       n = { ...ip, subject: "Tablet", kind: "ipad" };
+    } else if (MEMES.length && S.stats.notesShredded >= 3 && Math.random() < MEME_CHANCE) {
+      // Prefer memes you have not shredded yet, so the trophy is reachable.
+      const fresh = MEMES.filter((m) => !S.memes[m.file]);
+      const pool = fresh.length && Math.random() < 0.7 ? fresh : MEMES;
+      const m = pool[Math.floor(Math.random() * pool.length)];
+      n = { title: m.title, text: "", img: m.file, subject: "Klassenchat-Meme", kind: "meme" };
     } else if (Math.random() < MASTER_CHANCE) {
       const mn = MASTER_NOTES[Math.floor(Math.random() * MASTER_NOTES.length)];
       n = { ...mn, kind: "master" };
@@ -125,10 +131,15 @@
     $("note-subject").textContent = n.subject;
     $("note-title").textContent = n.title;
     $("note-text").textContent = n.text;
+    const img = $("note-img");
+    img.classList.toggle("hidden", !n.img);
+    if (n.img) img.src = n.img; else img.removeAttribute("src");
+    el.classList.toggle("meme", n.kind === "meme");
     $("note-from").textContent = n.kind === "gift" ? `✈️ geworfen von ${n.from} · ${GIFT_BONUS}× Bonus` :
       n.kind === "own" ? `✍️ deine Notiz · ${OWN_BONUS}× Bonus` :
       n.kind === "ipad" ? `🍏 Das ist kein Papier. ${IPAD_BONUS}× Bonus. Egal, weiter!` :
       n.kind === "master" ? `⭐ Seltene Master-Notiz · ${MASTER_BONUS}× Bonus` :
+      n.kind === "meme" ? `😂 Meme ${memeProgress()} · ${MEME_BONUS}× Bonus` :
       n.lecturer ? `🎓 Vorlesung bei ${n.lecturer}` : "";
     el.classList.toggle("master", n.kind === "master");
     el.classList.toggle("ipad", n.kind === "ipad");
@@ -178,6 +189,13 @@
     if (n.kind === "gift") bonus *= GIFT_BONUS;
     if (n.kind === "ipad") bonus *= IPAD_BONUS;
     if (n.kind === "master") { bonus *= MASTER_BONUS; S.stats.masterShredded++; }
+    if (n.kind === "meme") {
+      bonus *= MEME_BONUS;
+      S.stats.memesShredded++;
+      const isNew = !S.memes[n.img];
+      S.memes[n.img] = true;
+      toast(`😂 ${MEME_QUIPS[Math.floor(Math.random() * MEME_QUIPS.length)]}${isNew ? ` (${memeProgress()} Memes)` : ""}`);
+    }
     gain(bonus);
     S.stats.notesShredded++;
     if (n.kind === "own") { S.stats.ownShredded++; Net.connected && Net.send({ t: "feed", text: `hat eine eigene Notiz geschreddert: „${n.title}“ ✍️` }); }
@@ -192,6 +210,9 @@
     const quips = n.kind === "own" ? OWN_QUIPS : QUIPS;
     if (n.kind !== "ipad" && Math.random() < 0.6) floatText(quips[Math.floor(Math.random() * quips.length)], 20, 300, false, "quip");
     showNote(pickNote());
+  }
+  function memeProgress() {
+    return `${MEMES.filter((m) => S.memes[m.file]).length}/${MEMES.length}`;
   }
   function rectCenterX() { return $("desk").clientWidth / 2; }
 
@@ -419,7 +440,7 @@
       ["Notizen geschreddert", S.stats.notesShredded], ["Eigene Notizen geschreddert", S.stats.ownShredded],
       ["Geworfene Notizen geschreddert", S.stats.giftsShredded], ["Notizen geworfen", S.stats.giftsSent],
       ["Abschlussprüfungen zerstört", S.stats.bossesBeaten], ["Risse", S.stats.clicks],
-      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Master-Notizen geschreddert", S.stats.masterShredded], ["Abschlüsse", S.stats.graduations],
+      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Master-Notizen geschreddert", S.stats.masterShredded], ["Memes gesammelt", memeProgress()], ["Abschlüsse", S.stats.graduations],
     ];
     const ul = $("stats");
     ul.textContent = "";
@@ -598,6 +619,7 @@
     if (typeof out.owned !== "object" || !out.owned) out.owned = {};
     if (typeof out.upgrades !== "object" || !out.upgrades) out.upgrades = {};
     if (typeof out.achievements !== "object" || !out.achievements) out.achievements = {};
+    if (typeof out.memes !== "object" || !out.memes) out.memes = {};
     return out;
   }
   function load() {

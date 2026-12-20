@@ -293,3 +293,9 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   .bottom-nav { justify-content: center; }
   .nav-btn { flex: 0 0 120px; }
 }
+
+/* meme notes */
+.note-img { width: 100%; flex: 1; min-height: 0; object-fit: contain; border-radius: 4px; pointer-events: none; background: #fff; }
+.note.meme { background-image: none; background: #fff; padding: 10px; }
+.note.meme .note-text { display: none; }
+.note.meme .note-from { color: #7a3; font-weight: 700; }
