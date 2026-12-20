@@ -100,6 +100,19 @@ const DHBW_NOTES = [
   { subject: "Modellierung & Simulation", lecturer: "Dr. Simulink-Simon", title: "Stateflow-Heizung", text: "Zustände: Neutral (0), Halb (50), Voll (50?!). Copy-Paste-Fehler in der eigenen Mitschrift. Klassiker." },
   { subject: "Wärmemanagement", lecturer: "Prof. Wärmestrom-Wolfgang", title: "Wärmemanagement", text: "Drei Zusammenfassungen, zwei Übungsblätter, null Erinnerung. Wärme fließt von warm nach kalt. Wissen von Kopf nach Klausurbogen. Nicht." },
   { subject: "Philosophie", lecturer: "Kornfuzius", title: "Weisheit des Kornfuzius", text: "„Entweder Korn ist Basis für das Müsli oder das Müsli ist Basis für den Korn.“ — Kornfuzius. Nicht prüfungsrelevant. Leider." },
+  // Insider aus dem Klassenchat TMT19Gr3
+  { subject: "Klassenchat", title: "Medienordner-Anleitung, Teil 1", text: "Schlüssel im Sekretariat holen: Raum 503, 5. Stock. Dann 4. Stock, Schließfach. Koffer raus. Stativ per Saugnapf auf die Acrylplatte. Dann merken: Das iPad hat keinen Akku." },
+  { subject: "Klassenchat", title: "Skriptenabo", text: "Option 1: wöchentliche Lieferung. Option 2: alles als Paket am Ende. Ergebnis: 4 große Kartons im Sekretariat. Ungeöffnet. Bis heute." },
+  { subject: "Klassenchat", title: "Umfrage: Wie lang war die Klausur?", text: "20 min. 35 min. 60 min. > 75 min. 61 min (theoretisch). 46,9 min (praktisch). Die Wahrheit liegt irgendwo dazwischen." },
+  { subject: "Klassenchat", title: "Java-Umfrage", text: "Antwortoption „nicht meine Welt“. Zum ersten Mal im ganzen Studium verstanden gefühlt. 😂😂😂" },
+  { subject: "Klassenchat", title: "Klausur_Formelhilfe2017-12.pdf", text: "1 Seite. Seit 2017 im Umlauf. „Bisschen Platz ist in der Mitte noch.“ Heiliger als jedes Skript." },
+  { subject: "Klassenchat", title: "Online-Vorlesung, Minute 3", text: "„Höre nur ich nichts?“ – „Ich höre auch nichts.“ – „Das iPad hat keinen Akku mehr.“ – „ufff“" },
+  { subject: "Klassenchat", title: "Kamera-Regie", text: "Kannst du das iPad nach rechts drehen? … Auf den rechten Tafelflügel? … Nochmal bisschen nach rechts? … Danke, reicht 👍🏿" },
+  { subject: "Klassenchat", title: "Diese Nachricht wurde gelöscht.", text: "32 Mal im Klassenchat. Niemand weiß, was drinstand. Gleich weiß auch niemand mehr, was auf diesem Zettel stand." },
+  { subject: "Klassenchat", title: "Medienordner gesucht", text: "Bitte alle die Anfahrtszeit eintragen. Ist es so schwer, einen Punkt reinzuschreiben? Ja. Ja, ist es." },
+  { subject: "Klassenchat", title: "Das Schließfach", text: "„Hat jemand ein Zahlenschloss?“ – Foto vom Zahlenschloss. – Foto vom Zahlenschloss am Spind. Code: steht vermutlich auf dieser Notiz." },
+  { subject: "Klassenchat", title: "ET 1 Ergebnisse sind raus", text: "„Lasst gute Nachrichten hören!“ – Stille. – „Aua aua aua“" },
+  { subject: "Klassenchat", title: "Abstimmung", text: "True. True. True. True. „True, 33 Leute sind es schon.“ Demokratie in ihrer reinsten Form." },
 ];
 NOTE_LIBRARY.push(...DHBW_NOTES, ...DHBW_NOTES.slice(0, 15)); // häufiger als die Schulnotizen
 
@@ -145,7 +158,7 @@ const SUBJECT_COLORS = {
   Antriebstechnik: "#ffe5d6", Sensorik: "#d9f3f7", "Modellierung & Simulation": "#e7e0ff", Wärmemanagement: "#ffd8cc", Systemtheorie: "#efe2ff", Robotik: "#e4f5d9", Projektmanagement: "#ffe8ef",
   "Wissenschaftliches Arbeiten": "#f5f0e6", "Machine Learning": "#fff3c4", "Deep Learning": "#ffeab0",
   "Artificial Intelligence": "#fff0d0", "Computer Vision": "#e0f0ff", Roboterdynamik: "#ffe6cc", "3D Scanning": "#e8ffe0",
-  Seminar: "#f4e8ff", "Autonomous Truck": "#e4ecf4", Makeathon: "#ffe0e8", "Autonome Systeme": "#e0f7f0", BWL: "#f7e2c0", Praxisphase: "#e9f7ce",
+  Seminar: "#f4e8ff", "Autonomous Truck": "#e4ecf4", Makeathon: "#ffe0e8", "Autonome Systeme": "#e0f7f0", BWL: "#f7e2c0", Praxisphase: "#e9f7ce", Klassenchat: "#dcf8c6",
 };
 
 // Automatische Schredder. cps = Schnipsel pro Sekunde für eine Einheit.
@@ -180,6 +193,11 @@ const UPGRADES = [
   { id: "allnight",  name: "Nachtschicht",           icon: "🌙", cost: 5e09,    type: "globalMult", value: 2,  desc: "Alle Produktion ×2. Schlaf ist was für Leute ohne Klausur." },
   { id: "finals",    name: "Prüfungsphase",          icon: "📚", cost: 2e12,   type: "globalMult", value: 2,  desc: "Alle Produktion ×2. Du lebst jetzt in der Bibliothek." },
   { id: "energy",    name: "Energydrink-Pyramide",   icon: "🥫", cost: 5e14,   type: "globalMult", value: 3,  desc: "Alle Produktion ×3. Du kannst jetzt Farben hören." },
+  { id: "lock",      name: "Zahlenschloss",          icon: "🔒", cost: 1.5e4,  type: "critChance", value: 0.03, desc: "+3 % kritische Risse. Fürs Schließfach in der Jägerstraße. Code: 0000. Wie immer." },
+  { id: "mic",       name: "Funkmikrofon",           icon: "🎙️", cost: 2e6,    type: "friendBonus", value: 0.05, desc: "+5 % Freundesbonus pro Person online. „Höre nur ich nichts?“ – Ja." },
+  { id: "abo",       name: "Skriptenabo: Option 2",  icon: "📦", cost: 5e8,    type: "globalMult", value: 1.25, desc: "Alle Produktion ×1,25. Alle Skripte als Paket am Ende. Ungelesen. Perfektes Schreddergut." },
+  { id: "formel",    name: "Klausur_Formelhilfe2017-12.pdf", icon: "📄", cost: 3e9, type: "clickMult", value: 2, desc: "Reißkraft ×2. 1 Seite. Seit 2017 unverändert. In der Mitte ist noch Platz." },
+  { id: "koffer",    name: "Der Technik-Koffer",     icon: "🧳", cost: 1e12,   type: "globalMult", value: 1.5, desc: "Alle Produktion ×1,5. iPad, Funkmikrofon, Stativ, Adapter und eine Acrylplatte mit Saugnapf." },
 ];
 
 // Jeder Schredder bekommt ×2-Upgrades bei 10, 25, 50 und 100 Stück.
@@ -219,6 +237,12 @@ const ACHIEVEMENTS = [
   { id: "ipad5",    name: "Apple hasst diesen Trick", desc: "Schreddere 5 iPads.",                      check: (s) => s.stats.ipads >= 5 },
   { id: "master",   name: "Master of Desaster",    desc: "Schreddere eine seltene Master-Notiz.",      check: (s) => s.stats.masterShredded >= 1 },
   { id: "clicks",   name: "Sehnenscheiden­entzündung", desc: "Reiße 5.000 Mal.",                        check: (s) => s.stats.clicks >= 5000 },
+  { id: "true",     name: "True",                  desc: "Erreiche 33 Schnipsel pro Sekunde. „True, 33 Leute sind es schon.“", check: (s, g) => g.sps >= 33 },
+  { id: "option2",  name: "Option 2",              desc: "Kaufe das Skriptenabo. Natürlich Option 2.", check: (s) => !!s.upgrades.abo },
+  { id: "koffer",   name: "Medienordner des Monats", desc: "Hol dir den Technik-Koffer aus dem Schließfach.", check: (s) => !!s.upgrades.koffer },
+  { id: "akku",     name: "Höre nur ich nichts?",  desc: "Lass die App 8 Stunden zu. Das iPad hatte eh keinen Akku.", check: (s) => (s.stats.longestAway || 0) >= 8 * 3600 },
+  { id: "deleted",  name: "Diese Nachricht wurde gelöscht.", desc: "Schreddere 500 Notizen.", check: (s) => s.stats.notesShredded >= 500 },
+  { id: "aua",      name: "Aua aua aua",           desc: "Lande 100 kritische Risse.", check: (s) => s.stats.crits >= 100 },
 ];
 
 // Sprüche, die nach einer geschredderten Notiz erscheinen.
@@ -229,6 +253,8 @@ const QUIPS = [
   "Ich lerne lieber auf Lücke.", "Wissen ist Macht. Schnipsel sind mehr Macht.", "Mitochondrien wären stolz.",
   "Das zählt als Lernen, oder?", "Notiz hat das Zeitliche gesegnet.", "Bulimielernen, Phase 2: abgeschlossen.",
   "Mama denkt, ich lerne gerade.", "Wer braucht schon Noten?",
+  "True.", "Option 2.", "Aua aua aua.", "Ehrenmann.", "ufff", "Okay Chef.", "<Bild weggelassen>", "Diese Notiz wurde gelöscht.",
+  "Höre nur ich nichts?", "Ab in den Technik-Koffer.", "Das kommt nicht in die Formelhilfe.",
 ];
 
 // Das seltene iPad-Ereignis.
@@ -240,6 +266,8 @@ const IPAD_NOTES = [
   { title: "Papas Dienst-iPad", text: "Da sind die Präsentationen für Montag drauf. Waren." },
   { title: "iPad Pro (1 TB)", text: "„Pro“ heißt: Es schreddert sich professionell." },
   { title: "Das Klassen-iPad", text: "Inventarnummer 0815. Der Hausmeister wird Fragen stellen." },
+  { title: "Das Medienordner-iPad", text: "Aus dem Technik-Koffer. Akku: 3 %. Ton: stumm. Kamera zeigt auf den falschen Tafelflügel." },
+  { title: "iPad im Stativ mit Saugnapf", text: "Der Saugnapf hat aufgegeben. Der Schredder nicht." },
 ];
 const IPAD_TEARS = ["*knirsch*", "*KNACK*", "*splitter*", "Garantie weg!", "*bzzzt*", "AppleCare?!"];
 const IPAD_QUIPS = [
@@ -260,6 +288,17 @@ const MEME_QUIPS = ["Meme geschreddert. Der Humor bleibt.", "Das war ein Klassik
   "Dieses Meme ist jetzt Konfetti-Kunst.", "RIP, du wunderschönes Meme."];
 
 // Sprüche für eigene Notizen.
+// Fake-Nachrichten aus dem Klassenchat, die ab und zu oben aufploppen.
+const CHAT_LINES = [
+  "True", "Option 2", "Option 1", "True", "Aua aua aua 😂", "Höre nur ich nichts?", "Ich höre auch nichts",
+  "Das iPad hat keinen Akku mehr, wir müssen warten", "Kannst du das iPad nochmal nach rechts drehen?", "Danke, reicht 👍🏿",
+  "Diese Nachricht wurde gelöscht.", "<Bild weggelassen>", "<Sticker weggelassen>", "Hat jemand die Formelsammlung?",
+  "Hat jemand Frau Merkel wegen der Skripte geschrieben?", "Skripte sind bei Merkel, 4 große Kartons", "Okay Chef",
+  "Ehre 🫡", "Ehrenmann", "Ehrenlos", "ufff", "Same", "Dito", "Ist es so schwer, nen Punkt reinzuschreiben?",
+  "Hat jemand nen Zahlenschloss?", "Noten sind online. Lasst gute Nachrichten hören!", "Wer macht morgen Medienordner?",
+  "Ist das iPad auf stumm?", "Steht alles in Teams", "Wo steht das?", "😂😂😂", "Brav 🦮", "Gebt mir nen Moment",
+];
+
 const OWN_QUIPS = [
   "Stunden an Arbeit. Sekunden an Zerstörung.", "Dein früheres Ich ist enttäuscht.", "Die Schrift war eh unleserlich.",
   "Das war deine einzige Kopie, oder?", "Emotionaler Schaden: kritisch.",

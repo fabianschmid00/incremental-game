@@ -637,6 +637,7 @@
     if (sec < 1 || G.sps <= 0) return;
     const earned = G.sps * sec;
     gain(earned);
+    S.stats.longestAway = Math.max(S.stats.longestAway || 0, sec);
     if (sec >= 60) toast(`💤 Du warst ${awayText(sec)} weg. Deine Schredder haben ${fmt(earned)} Schnipsel gemacht.`);
   }
   function offlineProgress() {
@@ -783,6 +784,13 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
     setInterval(save, 10000);
     setInterval(checkAchievements, 1000);
+    // Now and then a fake message from the class chat pops up.
+    (function chatLoop() {
+      setTimeout(() => {
+        if (!document.hidden) toast(`💬 TMT19Gr3: ${CHAT_LINES[Math.floor(Math.random() * CHAT_LINES.length)]}`);
+        chatLoop();
+      }, 70000 + Math.random() * 110000);
+    })();
   }
 
   function init() {
