@@ -389,6 +389,7 @@
     $("dip-gain").textContent = p;
     const next = Math.pow(diplomasFor(S.allTotal) + 1, 2) * DIPLOMA_BASE;
     $("dip-next").textContent = fmt(next);
+    $("dip-total").textContent = fmt(S.allTotal);
     $("graduate").disabled = p <= 0;
   }
   function graduate() {
