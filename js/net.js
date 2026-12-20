@@ -35,7 +35,7 @@ const Net = (() => {
   function cleanInfo(i) {
     i = i || {};
     return {
-      name: cleanStr(i.name, 20) || "Student",
+      name: cleanStr(i.name, 20) || "Gast",
       total: cleanNum(i.total), sps: cleanNum(i.sps), click: cleanNum(i.click),
       diplomas: cleanNum(i.diplomas), notes: cleanNum(i.notes),
     };
@@ -43,7 +43,7 @@ const Net = (() => {
 
   function cleanNote(n) {
     n = n || {};
-    return { title: cleanStr(n.title, 40) || "Untitled", text: cleanStr(n.text, 400) };
+    return { title: cleanStr(n.title, 40) || "Ohne Titel", text: cleanStr(n.text, 400) };
   }
 
   // ---------- shared ----------
@@ -66,7 +66,7 @@ const Net = (() => {
     peer = null; isHost = false; roomCode = null; myId = null;
     emit("players", []);
     emit("boss", null);
-    setStatus("offline", "Not connected");
+    setStatus("offline", "Nicht verbunden");
   }
 
   // ---------- host ----------
@@ -74,11 +74,11 @@ const Net = (() => {
     leave();
     roomCode = makeCode();
     isHost = true;
-    setStatus("connecting", "Creating room…");
+    setStatus("connecting", "Raum wird erstellt…");
     peer = createPeer(PREFIX + roomCode);
     peer.on("open", (id) => {
       myId = id;
-      setStatus("online", "Hosting room");
+      setStatus("online", "Du hostest den Raum");
       broadcastPlayers();
       statsTimer = setInterval(broadcastPlayers, 2000);
       nextBossAt = Date.now() + 90 * 1000;
@@ -91,14 +91,14 @@ const Net = (() => {
       conn.on("close", () => {
         const c = clients.get(conn.peer);
         clients.delete(conn.peer);
-        if (c) hostFeed(`👋 ${c.info.name} left the room.`);
+        if (c) hostFeed(`👋 ${c.info.name} hat den Raum verlassen.`);
         broadcastPlayers();
       });
       conn.on("error", () => {});
     });
     peer.on("error", (err) => {
       if (err.type === "unavailable-id") { host(); return; } // code collision, retry
-      setStatus("error", "Error: " + err.type);
+      setStatus("error", "Fehler: " + err.type);
     });
     peer.on("disconnected", () => { if (peer && !peer.destroyed) peer.reconnect(); });
   }
@@ -127,7 +127,7 @@ const Net = (() => {
   function nameOf(id) {
     if (id === myId) return cleanInfo(infoProvider()).name;
     const c = clients.get(id);
-    return c ? c.info.name : "Someone";
+    return c ? c.info.name : "Jemand";
   }
 
   function hostHandle(from, msg) {
@@ -135,7 +135,7 @@ const Net = (() => {
     switch (msg.t) {
       case "hello": {
         const c = clients.get(from);
-        if (c) { c.info = cleanInfo(msg.info); hostFeed(`🎉 ${c.info.name} joined the room!`); }
+        if (c) { c.info = cleanInfo(msg.info); hostFeed(`🎉 ${c.info.name} ist dem Raum beigetreten!`); }
         broadcastPlayers();
         if (boss) sendTo(from, { t: "boss", boss: publicBoss() });
         break;
@@ -155,7 +155,7 @@ const Net = (() => {
         const note = cleanNote(msg.note);
         const target = cleanStr(msg.to, 80);
         sendTo(target, { t: "gift", from: nameOf(from), note });
-        hostFeed(`✈️ ${nameOf(from)} threw “${note.title}” at ${nameOf(target)}!`);
+        hostFeed(`✈️ ${nameOf(from)} hat „${note.title}“ auf ${nameOf(target)} geworfen!`);
         break;
       }
       case "bossHit":
@@ -165,8 +165,11 @@ const Net = (() => {
   }
 
   // ---------- host: co-op boss "Final Exam" ----------
-  const BOSS_NAMES = ["Final Exam: Calculus", "Final Exam: Organic Chemistry", "Pop Quiz Surprise",
-    "Final Exam: World History", "The 40-Page Thesis", "Final Exam: Quantum Physics", "Group Project Report"];
+  const BOSS_NAMES = ["Klausur: Technische Mechanik 2", "Klausur: Regelungstechnik", "Klausur: Mathe 3 (Laplace!)",
+    "Klausur: Elektrotechnik", "Der T3000-Bericht (40 Seiten)", "Labor-Testat: Mikrocontroller",
+    "Klausur: Werkstoffkunde", "Die Bachelorarbeit", "Überraschungstest", "Gruppenreferat: Projektmanagement",
+    "Klausur: Modellierung & Simulation", "Klausur: Sensorik 2", "Klausur: Wärmemanagement",
+    "Die Studienarbeit", "TMT19 Gr. 3 Sammelklausur"];
   const BOSS_DURATION = 45; // seconds
 
   function publicBoss() {
@@ -180,7 +183,7 @@ const Net = (() => {
     if (boss) {
       if (now >= boss.endsAt) {
         broadcast({ t: "bossEnd", id: boss.id, win: false });
-        hostFeed(`📝 ${boss.name} escaped. Everybody failed. Try again next time!`);
+        hostFeed(`📝 ${boss.name} ist entkommen. Alle durchgefallen. Nächstes Mal klappt es!`);
         boss = null;
         nextBossAt = now + (150 + Math.random() * 120) * 1000;
       } else if (boss.dirty) {
@@ -202,7 +205,7 @@ const Net = (() => {
       hp: maxHp, maxHp, endsAt: Date.now() + BOSS_DURATION * 1000, dmg: new Map(), dirty: false,
     };
     broadcast({ t: "boss", boss: publicBoss() });
-    hostFeed(`🚨 ${boss.name} appeared! Shred it together!`);
+    hostFeed(`🚨 ${boss.name} ist aufgetaucht! Schreddert sie zusammen!`);
   }
 
   function hostBossHit(from, dmg) {
@@ -216,7 +219,7 @@ const Net = (() => {
       for (const [id, d] of boss.dmg) if (d > best) { best = d; mvp = id; }
       const helpers = [...boss.dmg.keys()];
       broadcast({ t: "bossEnd", id: boss.id, win: true, helpers, mvp: nameOf(mvp), players: helpers.length });
-      hostFeed(`🏆 ${boss.name} destroyed! MVP: ${nameOf(mvp)}.`);
+      hostFeed(`🏆 ${boss.name} zerstört! MVP: ${nameOf(mvp)}.`);
       boss = null;
       nextBossAt = Date.now() + (150 + Math.random() * 120) * 1000;
     }
@@ -226,16 +229,16 @@ const Net = (() => {
   function join(code) {
     leave();
     code = (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (code.length < 4) { setStatus("error", "Invalid room code"); return; }
+    if (code.length < 4) { setStatus("error", "Ungültiger Raumcode"); return; }
     roomCode = code;
     isHost = false;
-    setStatus("connecting", "Joining " + code + "…");
+    setStatus("connecting", "Trete " + code + " bei…");
     peer = createPeer();
     peer.on("open", (id) => {
       myId = id;
       hostConn = peer.connect(PREFIX + code, { reliable: true });
       hostConn.on("open", () => {
-        setStatus("online", "In room");
+        setStatus("online", "Im Raum");
         hostConn.send({ t: "hello", info: infoProvider() });
         statsTimer = setInterval(() => { if (hostConn && hostConn.open) hostConn.send({ t: "info", info: infoProvider() }); }, 2000);
       });
@@ -243,13 +246,13 @@ const Net = (() => {
       hostConn.on("close", () => {
         const wasCode = roomCode;
         leave();
-        setStatus("error", `Host closed room ${wasCode || ""}`.trim());
+        setStatus("error", `Der Host hat den Raum ${wasCode || ""} geschlossen`.trim());
       });
       hostConn.on("error", () => {});
     });
     peer.on("error", (err) => {
-      if (err.type === "peer-unavailable") { leave(); setStatus("error", "Room " + code + " not found"); return; }
-      setStatus("error", "Error: " + err.type);
+      if (err.type === "peer-unavailable") { leave(); setStatus("error", "Raum " + code + " nicht gefunden"); return; }
+      setStatus("error", "Fehler: " + err.type);
     });
   }
 

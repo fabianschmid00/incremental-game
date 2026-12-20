@@ -1,58 +1,58 @@
-# 📝✂️ Note Shredder
+# 📝✂️ Notiz-Schredder
 
-An incremental (idle/clicker) game about shredding your study notes — alone or with friends.
+Ein Incremental-Game (Idle/Clicker) über das Schreddern deiner Lernnotizen. Allein oder mit Freunden.
 
-## How to play
+**Spielen:** https://fabianschmid00.github.io/incremental-game/
 
-- **Click the note** (or press `Space`) to feed it into the shredder. Each tear gives shreds.
-  A finished note gives a bonus.
-- **Buy shredders** (Bored Cat, Office Shredder, Paper Black Hole, …). They make shreds every second.
-- **Buy upgrades** for more tear power, critical tears and production multipliers.
-- **Write your own notes** or paste real class notes. Your own notes give a 5× finish bonus.
-  Tick "Split into one note per paragraph" to make many notes from one paste.
-- **Graduate** to reset your run for diplomas. Each diploma gives +10% production forever.
+## So spielst du
 
-## Multiplayer
+- **Tippe auf die Notiz** (oder drücke die `Leertaste`), um sie in den Schredder zu stopfen. Jeder Riss gibt Schnipsel.
+  Eine fertige Notiz gibt einen Bonus.
+- **Kaufe Schredder** (Gelangweilte Katze, Hausaufgaben-Hund, Sommerferien …). Sie machen jede Sekunde Schnipsel.
+- **Kaufe Upgrades** für mehr Reißkraft, kritische Risse und Multiplikatoren.
+- **Schreibe eigene Notizen** oder füge echte Vorlesungsnotizen ein. Eigene Notizen geben den 5-fachen Bonus.
+- **Mach deinen Abschluss**, um neu zu starten. Jedes Diplom gibt für immer +10 % Produktion.
+- Manchmal liegt **kein Papier** im Schredder, sondern ein iPad. Das gibt den 25-fachen Bonus.
 
-1. One player clicks **Create room** and sends the **invite link** (or the 5-letter code).
-2. Friends open the link, type a name and click **Join**.
+Viele Notizen und Prüfungen kommen aus dem Studiengang Mechatronik der DHBW Stuttgart (TMT19).
+Die Namen der Dozierenden sind erfunden. Echte Namen kannst du in `js/data.js` eintragen.
 
-In a room you get:
+## Mehrspieler
 
-- **Friend bonus**: +10% production per online friend (upgrades increase this).
-- **Throw notes**: send a note from your pile to a friend. They get a 3× bonus for shredding it.
-- **Final Exams**: co-op boss notes appear every few minutes. Shred them together within 45 seconds.
-  Everybody who helps gets a big reward.
-- Activity feed and chat.
+1. Eine Person klickt auf **Raum erstellen** und schickt den **Einladungslink** (oder den 5-Buchstaben-Code).
+2. Die anderen öffnen den Link, geben einen Namen ein und klicken auf **Beitreten**.
 
-The multiplayer uses WebRTC through [PeerJS](https://peerjs.com). The public PeerJS server only
-introduces the browsers to each other. After that, game data goes directly between the players.
-The host's tab must stay open. Each player's progress is saved in their own browser.
+Im Raum gibt es:
 
-## Hosting on GitHub Pages
+- **Freundesbonus**: +10 % Produktion pro Person online.
+- **Notizen werfen**: Wirf eine Notiz von deinem Stapel auf eine andere Person. Sie bekommt den 3-fachen Bonus.
+- **Prüfungen**: Alle paar Minuten erscheint eine Klausur. Schreddert sie zusammen in 45 Sekunden.
+- Aktivitäts-Feed und Chat.
 
-The game is plain HTML, CSS and JavaScript. It needs no build step.
+Der Mehrspieler-Modus nutzt WebRTC mit [PeerJS](https://peerjs.com). Der öffentliche PeerJS-Server stellt nur
+die Verbindung her. Danach laufen die Spieldaten direkt zwischen den Browsern. Der Tab des Hosts muss offen bleiben.
 
-1. Merge this code into the `main` branch.
-2. In the repository, open **Settings → Pages**.
-3. Set **Source** to **GitHub Actions**.
-4. The workflow `.github/workflows/pages.yml` deploys the game on each push to `main`.
+## Auf dem Home-Bildschirm installieren
 
-The game is then at `https://<your-user>.github.io/<repo-name>/`.
+- **Android / Chrome / Edge:** Oben auf **📲 Installieren** tippen.
+- **iPhone / iPad:** In Safari auf den Teilen-Button tippen und **Zum Home-Bildschirm** wählen.
 
-## Run locally
+Das Spiel startet dann wie eine App, im Vollbild. Allein spielen geht auch offline.
+
+## Lokal starten
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>.
+Dann <http://localhost:8000> öffnen.
 
-## Files
+## Dateien
 
-- `index.html` — page layout
-- `css/style.css` — styles
-- `js/data.js` — notes, shredders, upgrades, trophies
-- `js/game.js` — game logic, UI, save system
-- `js/net.js` — WebRTC multiplayer (host relays messages to all players)
-- `vendor/peerjs.min.js` — PeerJS 1.5.5 (MIT license)
+- `index.html`: Seitenaufbau
+- `css/style.css`: Design
+- `js/data.js`: Notizen, Schredder, Upgrades, Trophäen, Sprüche
+- `js/game.js`: Spiellogik, Oberfläche, Speichern
+- `js/net.js`: WebRTC-Mehrspieler (der Host leitet Nachrichten an alle weiter)
+- `js/pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/`: Installation als App
+- `vendor/peerjs.min.js`: PeerJS 1.5.5 (MIT-Lizenz)

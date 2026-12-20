@@ -20,7 +20,7 @@
   function freshState() {
     return {
       v: 1, ...freshRun(), allTotal: 0, diplomas: 0, name: "",
-      stats: { notesShredded: 0, ownShredded: 0, giftsShredded: 0, giftsSent: 0, bossesBeaten: 0, crits: 0, clicks: 0, graduations: 0 },
+      stats: { ipads: 0, notesShredded: 0, ownShredded: 0, giftsShredded: 0, giftsSent: 0, bossesBeaten: 0, crits: 0, clicks: 0, graduations: 0 },
       achievements: {}, myNotes: [], inbox: [], lastSave: Date.now(),
     };
   }
@@ -30,13 +30,13 @@
   let current = null; // current note on the desk
 
   // ---------- formatting ----------
-  const SUFFIX = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+  const SUFFIX = ["", "Tsd.", "Mio.", "Mrd.", "Bio.", "Brd.", "Trio.", "Trd.", "Quadr.", "Quadrd.", "Quint.", "Quintd."];
   function fmt(n) {
     if (!isFinite(n)) return "∞";
-    if (n < 1000) return n < 10 && n % 1 !== 0 ? n.toFixed(1) : Math.floor(n).toString();
+    if (n < 1000) return n < 10 && n % 1 !== 0 ? n.toFixed(1).replace(".", ",") : Math.floor(n).toString();
     const e = Math.floor(Math.log10(n) / 3);
-    if (e < SUFFIX.length) return (n / Math.pow(1000, e)).toFixed(2) + " " + SUFFIX[e];
-    return n.toExponential(2);
+    if (e < SUFFIX.length) return (n / Math.pow(1000, e)).toFixed(2).replace(".", ",") + " " + SUFFIX[e];
+    return n.toExponential(2).replace(".", ",");
   }
 
   // ---------- derived values ----------
@@ -91,11 +91,14 @@
     let n;
     if (S.inbox.length) {
       const g = S.inbox.shift();
-      n = { ...g, subject: "Gift", kind: "gift" };
+      n = { ...g, subject: "Geschenk", kind: "gift" };
+    } else if (S.stats.notesShredded >= 5 && Math.random() < IPAD_CHANCE) {
+      const ip = IPAD_NOTES[Math.floor(Math.random() * IPAD_NOTES.length)];
+      n = { ...ip, subject: "Tablet", kind: "ipad" };
     } else if (S.myNotes.length && Math.random() < 0.5) {
       const idx = Math.floor(Math.random() * S.myNotes.length);
       const m = S.myNotes.splice(idx, 1)[0];
-      n = { ...m, subject: "Personal", kind: "own" };
+      n = { ...m, subject: "Eigene", kind: "own" };
       renderMyNotes();
     } else {
       const l = NOTE_LIBRARY[Math.floor(Math.random() * NOTE_LIBRARY.length)];
@@ -118,9 +121,13 @@
     $("note-subject").textContent = n.subject;
     $("note-title").textContent = n.title;
     $("note-text").textContent = n.text;
-    $("note-from").textContent = n.kind === "gift" ? `✈️ thrown by ${n.from} · ${GIFT_BONUS}× bonus` :
-      n.kind === "own" ? `✍️ your note · ${OWN_BONUS}× bonus` : "";
-    const color = SUBJECT_COLORS[n.subject] || "#fff6a8";
+    $("note-from").textContent = n.kind === "gift" ? `✈️ geworfen von ${n.from} · ${GIFT_BONUS}× Bonus` :
+      n.kind === "own" ? `✍️ deine Notiz · ${OWN_BONUS}× Bonus` :
+      n.kind === "ipad" ? `🍏 Das ist kein Papier. ${IPAD_BONUS}× Bonus. Egal, weiter!` :
+      n.lecturer ? `🎓 Vorlesung bei ${n.lecturer}` : "";
+    el.classList.toggle("ipad", n.kind === "ipad");
+    const color = n.kind === "ipad" ? "#4a4d57" : SUBJECT_COLORS[n.subject] || "#fff6a8";
+    if (n.kind === "ipad") toast("😳 Moment … das ist doch kein Papier?!");
     $("desk").style.setProperty("--note-color", color);
     el.style.setProperty("--tilt", n.tilt);
     el.style.setProperty("--progress", 0);
@@ -150,7 +157,8 @@
     const rect = $("desk").getBoundingClientRect();
     const x = evt && evt.clientX ? evt.clientX - rect.left : rect.width / 2 + (Math.random() * 80 - 40);
     const y = evt && evt.clientY ? evt.clientY - rect.top : 120;
-    floatText(`+${fmt(dmg)}`, x, y, crit);
+    const ipad = current.kind === "ipad";
+    floatText(ipad && Math.random() < 0.5 ? IPAD_TEARS[Math.floor(Math.random() * IPAD_TEARS.length)] : `+${fmt(dmg)}`, x, y, crit || ipad);
     burst(x, Math.min(y + 20, 240), 6 + (crit ? 14 : 0));
     const el = $("note");
     el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
@@ -162,21 +170,29 @@
     let bonus = n.maxHp * 0.5;
     if (n.kind === "own") bonus *= OWN_BONUS;
     if (n.kind === "gift") bonus *= GIFT_BONUS;
+    if (n.kind === "ipad") bonus *= IPAD_BONUS;
     gain(bonus);
     S.stats.notesShredded++;
-    if (n.kind === "own") { S.stats.ownShredded++; Net.connected && Net.send({ t: "feed", text: `shredded their own note “${n.title}” ✍️` }); }
-    if (n.kind === "gift") { S.stats.giftsShredded++; Net.connected && Net.send({ t: "feed", text: `shredded “${n.title}” from ${n.from} 💥` }); }
-    burst(rectCenterX(), 300, 40);
-    floatText(`Shredded! +${fmt(bonus)}`, rectCenterX() - 60, 280, true);
+    if (n.kind === "own") { S.stats.ownShredded++; Net.connected && Net.send({ t: "feed", text: `hat eine eigene Notiz geschreddert: „${n.title}“ ✍️` }); }
+    if (n.kind === "gift") { S.stats.giftsShredded++; Net.connected && Net.send({ t: "feed", text: `hat „${n.title}“ von ${n.from} geschreddert 💥` }); }
+    if (n.kind === "ipad") {
+      S.stats.ipads++;
+      Net.connected && Net.send({ t: "feed", text: `hat aus Versehen ein iPad geschreddert 📱💥 („${n.title}“)` });
+      toast(IPAD_QUIPS[Math.floor(Math.random() * IPAD_QUIPS.length)]);
+      burst(rectCenterX(), 300, 120);
+    } else burst(rectCenterX(), 300, 40);
+    floatText(`Geschreddert! +${fmt(bonus)}`, rectCenterX() - 60, 280, true);
+    const quips = n.kind === "own" ? OWN_QUIPS : QUIPS;
+    if (n.kind !== "ipad" && Math.random() < 0.6) floatText(quips[Math.floor(Math.random() * quips.length)], 20, 300, false, "quip");
     showNote(pickNote());
   }
   function rectCenterX() { return $("desk").clientWidth / 2; }
 
   // ---------- my notes ----------
   function addNotes() {
-    const title = $("w-title").value.trim() || "My note";
+    const title = $("w-title").value.trim() || "Meine Notiz";
     const text = $("w-text").value.trim();
-    if (!text) { toast("Write some text first."); return; }
+    if (!text) { toast("Schreib zuerst einen Text."); return; }
     const parts = $("w-split").checked ? text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) : [text];
     let added = 0;
     parts.forEach((t, i) => {
@@ -185,7 +201,7 @@
       added++;
     });
     $("w-text").value = "";
-    toast(added ? `Added ${added} note${added > 1 ? "s" : ""} to your pile.` : "Your pile is full.");
+    toast(added ? `${added} Notiz${added > 1 ? "en" : ""} zu deinem Stapel hinzugefügt.` : "Dein Stapel ist voll.");
     renderMyNotes();
   }
 
@@ -199,16 +215,16 @@
       const span = document.createElement("span");
       span.textContent = n.title + " — " + n.text;
       span.title = n.text;
-      const shred = btn("✂️", "Shred now", () => {
+      const shred = btn("✂️", "Jetzt schreddern", () => {
         const m = S.myNotes.splice(i, 1)[0];
         if (current && current.kind === "own") S.myNotes.push({ title: current.title, text: current.text });
         if (current && current.kind === "gift") S.inbox.unshift({ title: current.title, text: current.text, from: current.from });
-        showNote(makeNote({ ...m, subject: "Personal", kind: "own" }));
+        showNote(makeNote({ ...m, subject: "Eigene", kind: "own" }));
         renderMyNotes();
       });
-      const throwB = btn("✈️", "Throw at friend", () => throwNote(i));
+      const throwB = btn("✈️", "Auf Freund:in werfen", () => throwNote(i));
       throwB.disabled = !canThrow;
-      const del = btn("🗑", "Delete", () => { S.myNotes.splice(i, 1); renderMyNotes(); });
+      const del = btn("🗑", "Löschen", () => { S.myNotes.splice(i, 1); renderMyNotes(); });
       li.append(span, shred, throwB, del);
       ul.append(li);
     });
@@ -223,7 +239,7 @@
 
   function throwNote(i) {
     const to = $("throw-target").value;
-    if (!to) { toast("Pick a friend to throw at."); return; }
+    if (!to) { toast("Wähle eine Person, auf die du werfen willst."); return; }
     const n = S.myNotes.splice(i, 1)[0];
     Net.send({ t: "gift", to, note: { title: n.title, text: n.text } });
     S.stats.giftsSent++;
@@ -236,7 +252,7 @@
     if (S.inbox.length) {
       const c = document.createElement("span");
       c.className = "chip";
-      c.textContent = `✈️ ${S.inbox.length} thrown note${S.inbox.length > 1 ? "s" : ""} waiting`;
+      c.textContent = `✈️ ${S.inbox.length} geworfene Notiz${S.inbox.length > 1 ? "en warten" : " wartet"}`;
       q.append(c);
     }
   }
@@ -285,7 +301,7 @@
       e.li.classList.toggle("cannot", S.shreds < c);
       e.own.textContent = owned;
       e.ct.textContent = `${n > 1 ? "×" + n + " " : ""}${fmt(c)}`;
-      e.cps.textContent = `${fmt(s.cps * shredderMult(s.id) * G.mult)}/s each`;
+      e.cps.textContent = `${fmt(s.cps * shredderMult(s.id) * G.mult)}/s pro Stück`;
       prevOwned = owned > 0;
     }
   }
@@ -315,7 +331,7 @@
         li.addEventListener("click", () => {
           if (S.shreds < u.cost || S.upgrades[u.id]) return;
           S.shreds -= u.cost; S.upgrades[u.id] = true; recompute();
-          toast(`${u.icon} ${u.name} bought!`);
+          toast(`${u.icon} ${u.name} gekauft!`);
         });
         ul.append(li);
       }
@@ -348,15 +364,15 @@
   function graduate() {
     const p = pendingDiplomas();
     if (p <= 0) return;
-    if (!confirm(`Graduate now and earn ${p} diploma${p > 1 ? "s" : ""}? Your shreds, shredders and upgrades reset.`)) return;
+    if (!confirm(`Jetzt den Abschluss machen und ${p} Diplom${p > 1 ? "e" : ""} bekommen? Deine Schnipsel, Schredder und Upgrades werden zurückgesetzt.`)) return;
     S.diplomas += p;
     S.stats.graduations++;
     Object.assign(S, freshRun());
     recompute();
     showNote(pickNote());
     upgradeKey = "";
-    Net.connected && Net.send({ t: "feed", text: `graduated 🎓 and now has ${S.diplomas} diplomas!` });
-    toast(`🎓 Congratulations! You now have ${S.diplomas} diplomas.`);
+    Net.connected && Net.send({ t: "feed", text: `hat den Abschluss gemacht 🎓 und hat jetzt ${S.diplomas} Diplome!` });
+    toast(`🎓 Glückwunsch! Du hast jetzt ${S.diplomas} Diplome.`);
     save();
   }
 
@@ -379,8 +395,8 @@
       if (!S.achievements[a.id] && a.check(S, G)) {
         S.achievements[a.id] = Date.now();
         changed = true;
-        toast(`🏆 Trophy: ${a.name}`);
-        Net.connected && Net.send({ t: "feed", text: `earned the trophy “${a.name}” 🏆` });
+        toast(`🏆 Trophäe: ${a.name}`);
+        Net.connected && Net.send({ t: "feed", text: `hat die Trophäe „${a.name}“ bekommen 🏆` });
       }
     }
     if (changed) buildAchievements();
@@ -389,11 +405,11 @@
   // ---------- stats tab ----------
   function updateStats() {
     const rows = [
-      ["Lifetime shreds", fmt(S.allTotal)], ["Shreds this run", fmt(S.runTotal)],
-      ["Notes shredded", S.stats.notesShredded], ["Own notes shredded", S.stats.ownShredded],
-      ["Thrown notes shredded", S.stats.giftsShredded], ["Notes thrown", S.stats.giftsSent],
-      ["Final Exams destroyed", S.stats.bossesBeaten], ["Tears", S.stats.clicks],
-      ["Critical tears", S.stats.crits], ["Graduations", S.stats.graduations],
+      ["Schnipsel insgesamt", fmt(S.allTotal)], ["Schnipsel in diesem Durchgang", fmt(S.runTotal)],
+      ["Notizen geschreddert", S.stats.notesShredded], ["Eigene Notizen geschreddert", S.stats.ownShredded],
+      ["Geworfene Notizen geschreddert", S.stats.giftsShredded], ["Notizen geworfen", S.stats.giftsSent],
+      ["Abschlussprüfungen zerstört", S.stats.bossesBeaten], ["Risse", S.stats.clicks],
+      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Abschlüsse", S.stats.graduations],
     ];
     const ul = $("stats");
     ul.textContent = "";
@@ -409,18 +425,18 @@
   let bossDmgBuffer = 0;
   function setupNet() {
     Net.setInfoProvider(() => ({
-      name: S.name || "Student", total: S.allTotal, sps: G.sps, click: G.click,
+      name: S.name || "Gast", total: S.allTotal, sps: G.sps, click: G.click,
       diplomas: S.diplomas, notes: S.stats.notesShredded,
     }));
     Net.on("status", (st) => {
       const badge = $("net-badge");
       badge.className = "badge " + (st.state === "online" ? "online" : st.state === "connecting" ? "connecting" : st.state === "error" ? "error" : "offline");
-      badge.textContent = st.state === "online" ? `Room ${st.code}` : st.state === "connecting" ? "Connecting…" : st.state === "error" ? "Error" : "Solo";
+      badge.textContent = st.state === "online" ? `Raum ${st.code}` : st.state === "connecting" ? "Verbinde…" : st.state === "error" ? "Fehler" : "Solo";
       const on = st.state === "online";
       $("mp-offline").classList.toggle("hidden", on || st.state === "connecting");
       $("mp-online").classList.toggle("hidden", !on);
       $("room-code").textContent = st.code || "";
-      $("mp-status").textContent = on ? (st.isHost ? "You are the host. Keep this tab open so friends stay connected." : "Connected to the host.") : st.text;
+      $("mp-status").textContent = on ? (st.isHost ? "Du bist der Host. Lass diesen Tab offen, damit deine Freunde verbunden bleiben." : "Mit dem Host verbunden.") : st.text;
       $("chat").disabled = !on; $("chat-send").disabled = !on;
       if (on && st.isHost) history.replaceState(null, "", "#room=" + st.code);
       if (!on) history.replaceState(null, "", location.pathname + location.search);
@@ -436,11 +452,11 @@
     Net.on("gift", ({ from, note }) => {
       if (S.inbox.length >= MAX_INBOX) return;
       S.inbox.push({ title: note.title, text: note.text, from });
-      toast(`✈️ ${from} threw “${note.title}” at you!`);
+      toast(`✈️ ${from} hat „${note.title}“ auf dich geworfen!`);
       renderQueue();
     });
     Net.on("boss", (b) => {
-      if (b && (!G.boss || G.boss.id !== b.id)) toast(`🚨 ${b.name} appeared!`);
+      if (b && (!G.boss || G.boss.id !== b.id)) toast(`🚨 ${b.name} ist aufgetaucht!`);
       G.boss = b;
       renderBoss();
     });
@@ -451,7 +467,7 @@
         const reward = Math.max(G.sps * 180, G.click * 300, 200);
         gain(reward);
         S.stats.bossesBeaten++;
-        toast(`🏆 Final Exam destroyed! You earned ${fmt(reward)} shreds. MVP: ${e.mvp}`);
+        toast(`🏆 Prüfung zerstört! Du bekommst ${fmt(reward)} Schnipsel. MVP: ${e.mvp}`);
         burst(rectCenterX(), 100, 80);
       }
     });
@@ -468,9 +484,9 @@
       const li = document.createElement("li");
       if (p.me) li.className = "me";
       const n = document.createElement("div"); n.className = "pn";
-      n.textContent = `${p.host ? "👑 " : ""}${p.name}${p.me ? " (you)" : ""}${p.diplomas ? " · 🎓" + p.diplomas : ""}`;
+      n.textContent = `${p.host ? "👑 " : ""}${p.name}${p.me ? " (du)" : ""}${p.diplomas ? " · 🎓" + p.diplomas : ""}`;
       const d = document.createElement("div"); d.className = "pd";
-      d.textContent = `${fmt(p.total)} shreds · ${fmt(p.sps)}/s · ${fmt(p.notes)} notes`;
+      d.textContent = `${fmt(p.total)} Schnipsel · ${fmt(p.sps)}/s · ${fmt(p.notes)} Notizen`;
       li.append(n, d);
       ul.append(li);
     }
@@ -479,7 +495,7 @@
     const prev = sel.value;
     sel.textContent = "";
     const friends = G.players.filter((p) => !p.me);
-    if (!friends.length) { const o = new Option("— no friends online —", ""); sel.append(o); }
+    if (!friends.length) { const o = new Option("— niemand online —", ""); sel.append(o); }
     for (const f of friends) sel.append(new Option(f.name, f.id));
     if (friends.some((f) => f.id === prev)) sel.value = prev;
     $("friend-bonus").textContent = `+${Math.round(friendBonusPer() * G.friendsOnline * 100)}%`;
@@ -504,7 +520,7 @@
     if (!b) return;
     $("boss-name").textContent = "🚨 " + b.name;
     $("boss-bar").style.width = (100 * b.hp / b.maxHp) + "%";
-    $("boss-hp").textContent = `${fmt(b.hp)} / ${fmt(b.maxHp)} — your shredders also help automatically`;
+    $("boss-hp").textContent = `${fmt(b.hp)} / ${fmt(b.maxHp)} — deine Schredder helfen automatisch mit`;
   }
 
   // ---------- effects ----------
@@ -540,13 +556,13 @@
       ctx.restore();
     }
   }
-  function floatText(text, x, y, crit) {
+  function floatText(text, x, y, crit, extra) {
     const d = document.createElement("div");
-    d.className = "float" + (crit ? " crit" : "");
+    d.className = "float" + (crit ? " crit" : "") + (extra ? " " + extra : "");
     d.textContent = text;
     d.style.left = x + "px"; d.style.top = y + "px";
     $("desk").append(d);
-    setTimeout(() => d.remove(), 800);
+    setTimeout(() => d.remove(), extra ? 2200 : 800);
   }
   function toast(text) {
     const t = document.createElement("div");
@@ -584,7 +600,7 @@
     if (dt > 30 && G.sps > 0) {
       const earned = G.sps * dt;
       gain(earned);
-      toast(`💤 While you were away, your shredders made ${fmt(earned)} shreds.`);
+      toast(`💤 Während du weg warst, haben deine Schredder ${fmt(earned)} Schnipsel gemacht.`);
     }
   }
 
@@ -606,7 +622,7 @@
       const parts = [];
       if (S.diplomas) parts.push(`🎓 +${S.diplomas * 10}%`);
       if (G.friendsOnline) parts.push(`👥 +${Math.round(friendBonusPer() * G.friendsOnline * 100)}%`);
-      $("mult").textContent = parts.length ? `Bonuses: ${parts.join(" · ")} · total ×${G.mult.toFixed(2)}` : "";
+      $("mult").textContent = parts.length ? `Boni: ${parts.join(" · ")} · gesamt ×${G.mult.toFixed(2).replace(".", ",")}` : "";
       updateShop();
       updateUpgrades();
       updateGraduate();
@@ -620,7 +636,16 @@
 
   // ---------- wiring ----------
   function wire() {
-    $("note").addEventListener("click", (e) => tear(e.detail === 0 ? null : e));
+    // Pointerdown reacts at once on touch screens, and fast taps do not become a zoom.
+    $("note").addEventListener("pointerdown", (e) => { e.preventDefault(); tear(e); });
+    $("note").addEventListener("click", (e) => { if (e.detail === 0) tear(null); }); // keyboard
+    $("desk").addEventListener("dblclick", (e) => e.preventDefault());
+    let lastTouch = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTouch < 350 && e.target.closest && e.target.closest(".desk, .boss-card")) e.preventDefault();
+      lastTouch = now;
+    }, { passive: false });
     document.addEventListener("keydown", (e) => {
       if (e.code !== "Space" || e.repeat) return;
       const tag = (document.activeElement && document.activeElement.tagName) || "";
@@ -628,7 +653,8 @@
       e.preventDefault();
       tear(null);
     });
-    $("boss-card").addEventListener("click", (e) => {
+    $("boss-card").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
       if (!G.boss) return;
       let dmg = G.click;
       if (Math.random() < G.crit) dmg *= 10;
@@ -647,11 +673,11 @@
       document.querySelectorAll("[data-buy]").forEach((x) => x.classList.toggle("active", x === b));
     }));
     $("graduate").addEventListener("click", graduate);
-    $("save-now").addEventListener("click", () => { save(); toast("Saved."); });
+    $("save-now").addEventListener("click", () => { save(); toast("Gespeichert."); });
     $("export").addEventListener("click", () => {
       $("save-box").value = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
       $("save-box").select();
-      toast("Save code is in the box. Copy it somewhere safe.");
+      toast("Der Speichercode steht im Feld. Kopiere ihn an einen sicheren Ort.");
     });
     $("import").addEventListener("click", () => {
       try {
@@ -660,15 +686,15 @@
         recompute(); buildAchievements(); renderMyNotes(); showNote(pickNote()); upgradeKey = "";
         $("name").value = S.name;
         save();
-        toast("Save imported.");
-      } catch (e) { toast("That save code is not valid."); }
+        toast("Spielstand importiert.");
+      } catch (e) { toast("Dieser Speichercode ist ungültig."); }
     });
     $("hard-reset").addEventListener("click", () => {
-      if (!confirm("Delete your save completely? This cannot be undone.")) return;
+      if (!confirm("Spielstand komplett löschen? Das kann man nicht rückgängig machen.")) return;
       localStorage.removeItem(SAVE_KEY);
       S = freshState();
       recompute(); buildAchievements(); renderMyNotes(); showNote(pickNote()); upgradeKey = "";
-      toast("Save deleted.");
+      toast("Spielstand gelöscht.");
     });
 
     $("name").value = S.name;
@@ -679,7 +705,7 @@
     $("leave").addEventListener("click", () => Net.leave());
     $("copy-link").addEventListener("click", () => {
       const url = location.origin + location.pathname + "#room=" + Net.code;
-      navigator.clipboard.writeText(url).then(() => toast("Invite link copied!"), () => toast(url));
+      navigator.clipboard.writeText(url).then(() => toast("Einladungslink kopiert!"), () => toast(url));
     });
     $("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -709,7 +735,7 @@
     const m = location.hash.match(/room=([A-Za-z0-9]+)/);
     if (m) {
       $("join-code").value = m[1].toUpperCase();
-      if (!S.name) toast("Enter your name, then press Join.");
+      if (!S.name) toast("Gib deinen Namen ein und klicke dann auf Beitreten.");
       else Net.join(m[1]);
     }
   }
