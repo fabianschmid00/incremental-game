@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Note Shredder — shred your class notes with friends</title>
+  <meta name="description" content="An incremental game about shredding your study notes. Play together with friends over WebRTC.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">📝✂️ <span>Note Shredder</span></div>
+    <div class="counter">
+      <div class="shreds"><span id="shreds">0</span> <small>shreds</small></div>
+      <div class="sps"><span id="sps">0</span> per second · tear power <span id="click">1</span></div>
+      <div class="mult" id="mult"></div>
+    </div>
+    <div class="top-right">
+      <span id="net-badge" class="badge offline">Solo</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: desk -->
+    <section class="panel desk-panel">
+      <div id="boss" class="boss hidden">
+        <div class="boss-head"><span id="boss-name">Final Exam</span><span id="boss-time">45s</span></div>
+        <button id="boss-card" class="boss-card" type="button" aria-label="Attack the boss note">
+          <span class="boss-emoji">📜</span>
+          <span class="boss-label">CLICK TO SHRED TOGETHER</span>
+        </button>
+        <div class="bar"><div id="boss-bar" class="bar-fill"></div></div>
+        <div class="boss-hp" id="boss-hp"></div>
+      </div>
+
+      <div class="desk" id="desk">
+        <div class="feed-zone">
+          <button id="note" class="note" type="button" aria-label="Tear the note">
+            <span class="note-subject" id="note-subject">Math</span>
+            <span class="note-title" id="note-title">Loading…</span>
+            <span class="note-text" id="note-text"></span>
+            <span class="note-from" id="note-from"></span>
+          </button>
+        </div>
+        <div class="shredder-mouth"><span>SHRED-O-MATIC 3000</span></div>
+        <div class="strips" id="strips"></div>
+        <canvas id="fx" class="fx"></canvas>
+      </div>
+      <div class="note-hp"><div class="bar small"><div id="note-bar" class="bar-fill paper"></div></div><span id="note-hp"></span></div>
+      <p class="hint">Click (or press <kbd>Space</kbd>) to feed the note into the shredder.</p>
+
+      <div class="queue" id="queue"></div>
+
+      <details class="write" open>
+        <summary>✍️ Write your own notes</summary>
+        <p class="muted">Your own notes give <b>5×</b> the finish bonus. Each one shreds once. Paste real class notes!</p>
+        <input id="w-title" maxlength="40" placeholder="Title (e.g. Biology Ch. 4)">
+        <textarea id="w-text" maxlength="4000" rows="4" placeholder="Note text…"></textarea>
+        <label class="check"><input type="checkbox" id="w-split"> Split into one note per paragraph (blank lines)</label>
+        <button id="w-add" class="btn">Add to my pile</button>
+        <div class="my-notes-head">
+          <b>My pile (<span id="my-count">0</span>)</b>
+          <label>Throw at: <select id="throw-target"><option value="">— no friends online —</option></select></label>
+        </div>
+        <ul id="my-notes" class="my-notes"></ul>
+      </details>
+    </section>
+
+    <!-- MIDDLE: shop -->
+    <section class="panel shop-panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="shredders">Shredders</button>
+        <button class="tab" data-tab="upgrades">Upgrades <span id="up-count" class="pill hidden"></span></button>
+        <button class="tab" data-tab="graduate">Graduate</button>
+        <button class="tab" data-tab="achievements">Trophies</button>
+        <button class="tab" data-tab="settings">⚙️</button>
+      </nav>
+
+      <div class="tab-body" id="tab-shredders">
+        <div class="buy-mode">Buy: <button data-buy="1" class="mini active">×1</button><button data-buy="10" class="mini">×10</button><button data-buy="max" class="mini">Max</button></div>
+        <ul id="shop" class="shop"></ul>
+      </div>
+      <div class="tab-body hidden" id="tab-upgrades">
+        <ul id="upgrades" class="shop"></ul>
+        <p class="muted" id="no-upgrades">Keep shredding to unlock upgrades.</p>
+      </div>
+      <div class="tab-body hidden" id="tab-graduate">
+        <h3>🎓 Graduate</h3>
+        <p>Graduating resets your shreds, shredders and upgrades. You keep your notes, trophies and diplomas.</p>
+        <p>Each <b>diploma</b> gives <b>+10%</b> to all production, forever.</p>
+        <p>Diplomas: <b id="dip-now">0</b> · on graduation you get <b id="dip-gain">0</b> more.</p>
+        <p class="muted">Next diploma at <span id="dip-next">0</span> lifetime shreds.</p>
+        <button id="graduate" class="btn big">Graduate</button>
+      </div>
+      <div class="tab-body hidden" id="tab-achievements">
+        <ul id="achievements" class="achievements"></ul>
+      </div>
+      <div class="tab-body hidden" id="tab-settings">
+        <h3>Save</h3>
+        <p class="muted">The game saves to this browser every 10 seconds.</p>
+        <button id="save-now" class="btn">Save now</button>
+        <button id="export" class="btn">Export</button>
+        <button id="import" class="btn">Import</button>
+        <textarea id="save-box" rows="3" placeholder="Save code appears here, or paste one to import."></textarea>
+        <h3>Danger zone</h3>
+        <button id="hard-reset" class="btn danger">Delete save</button>
+        <h3>Stats</h3>
+        <ul id="stats" class="stats"></ul>
+      </div>
+    </section>
+
+    <!-- RIGHT: multiplayer -->
+    <section class="panel mp-panel">
+      <h2>👥 Study group</h2>
+      <label class="name-row">Your name <input id="name" maxlength="20" placeholder="Student"></label>
+      <div id="mp-offline">
+        <button id="host" class="btn">Create room</button>
+        <div class="join-row"><input id="join-code" maxlength="8" placeholder="CODE"><button id="join" class="btn">Join</button></div>
+      </div>
+      <div id="mp-online" class="hidden">
+        <div class="room">Room <b id="room-code">-----</b> <button id="copy-link" class="mini">Copy invite link</button></div>
+        <button id="leave" class="mini danger">Leave</button>
+      </div>
+      <p id="mp-status" class="muted">Play solo, or create a room and send the link to friends.</p>
+      <p class="muted small">Friend bonus: <b id="friend-bonus">+0%</b> production.</p>
+      <ul id="players" class="players"></ul>
+      <h3>Activity</h3>
+      <ul id="feed" class="feed"></ul>
+      <form id="chat-form" class="chat-row"><input id="chat" maxlength="200" placeholder="Say something…" disabled><button class="mini" disabled id="chat-send">Send</button></form>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts"></div>
+
+  <footer class="foot">Multiplayer is peer-to-peer over WebRTC (via <a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a>). No game server, no accounts.</footer>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
