@@ -13,6 +13,20 @@
       "emoji": "🏔️⛷️",
       "beschreibung": "Incremental-Game: Präpariere Skipisten mit dem Finger. Erst mit einem Kamm, am Ende mit einem Laser aus dem Weltall.",
       "mehrspieler": false
+    },
+    {
+      "id": "imposter",
+      "name": "Imposter",
+      "emoji": "🕵️🔴",
+      "beschreibung": "Partyspiel für ein Handy: Alle kennen das geheime Wort, nur der Imposter nicht. Reihum aufdecken, diskutieren, enttarnen.",
+      "mehrspieler": true
+    },
+    {
+      "id": "spion",
+      "name": "Spion",
+      "emoji": "🕶️🗺️",
+      "beschreibung": "Partyspiel für ein Handy: Alle kennen den Ort und ihre Rolle, nur der Spion nicht. Fragt euch aus, bevor er den Ort errät.",
+      "mehrspieler": true
     }
   ]
 }

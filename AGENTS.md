@@ -27,14 +27,17 @@ Every push to `main` deploys automatically (`.github/workflows/pages.yml`), afte
    Block double-tap zoom on the whole page, not only on buttons (see `pistenkamm/js/game.js`).
 7. **Saves never break.** Players have saves. When you add state, give it a default and merge old
    saves into it (see `mergeSave` in `notiz-schredder/js/game.js`). Never rename a save key.
+   Exception: a game that is not on `main` yet has no players, so its save format can still change freely.
 8. **Privacy.** The site is public. No phone numbers, emails, passwords, Zoom links or private
    chat messages. No photos or names of classmates. Lecturer names and nicknames are allowed (the
    owner said so). No pornographic images.
 9. Do not commit screenshots or test output. `tools/out/` is in `.gitignore`.
-10. **Study jokes only in notiz-schredder.** References to the study (DHBW, Mechatronik, TMT19, lecturers,
-    exams, semesters, Mensa, Praxisphase, class chat inside jokes) belong only to `notiz-schredder/`.
-    Every other game has its own humour without them. `tools/check.js` fails on such words in other
-    games (list: `STUDY_WORDS`).
+10. **The owner's study only in notiz-schredder.** General study words are allowed in every game
+    (Student, Uni, Mensa, Klausur, Semester, Professor). Specific references to the owner's study and the
+    jokes of notiz-schredder belong only to `notiz-schredder/`: DHBW, Mechatronik, TMT19, the T1000 to
+    T3000 modules, Theorie- and Praxisphase, the class chat, real lecturers and the lecturer names in
+    `notiz-schredder/js/data.js`. `tools/check.js` fails on them in other games (`STUDY_WORDS`, plus
+    every `lecturer` of `notiz-schredder/js/data.js`).
 
 ## Layout
 
@@ -44,6 +47,8 @@ spiele.json                       list of games (id = folder name, name, emoji, 
 vorlage/                          minimal working game: copy it to start a new game
 notiz-schredder/                  the incremental game (see notiz-schredder/AGENTS.md)
 pistenkamm/                       ski slope grooming game (see pistenkamm/AGENTS.md)
+imposter/                         pass-and-play word party game (one phone)
+spion/                            pass-and-play location party game (one phone)
 tools/check.js                    file and browser checks for every game (also runs in CI)
 tools/bump-version.js             raises the cache version of one game
 .github/workflows/pages.yml       check, then deploy to GitHub Pages

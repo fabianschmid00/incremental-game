@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Spion</title>
+  <meta name="theme-color" content="#161a24">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Spion">
+  <!-- ?v=N must match CACHE in sw.js. Change both with: node tools/bump-version.js spion -->
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<main>
+<a class="zurueck" href="../">← Alle Spiele</a>
+<header><h1><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h16l-1.6-5.2A2 2 0 0 0 16.5 4.4L12 5.5 7.5 4.4a2 2 0 0 0-1.9 1.4zM2 12.5h20v1.5H2zM7 15.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm10 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 18h4v1h-4z"/></svg>Spion</h1><button id="rulesBtn" class="ghost">Regeln</button></header>
+
+<section id="setup">
+ <div class="sec">
+  <h2>Spieler</h2>
+  <form class="row" id="addForm"><input id="nameIn" placeholder="Name eingeben" autocomplete="off" maxlength="20"><button class="main" style="width:auto;min-height:48px">+</button></form>
+  <div class="chips" id="players"></div>
+  <p class="note" id="pNote"></p>
+ </div>
+ <div class="sec">
+  <div class="step"><span>Spione</span><div class="ctl"><button data-s="spy" data-d="-1">−</button><b id="spyV">1</b><button data-s="spy" data-d="1">+</button></div></div>
+  <div class="step"><span>Rundenzeit (Minuten)</span><div class="ctl"><button data-s="mins" data-d="-1">−</button><b id="minsV">8</b><button data-s="mins" data-d="1">+</button></div></div>
+  <p class="note" id="locNote"></p>
+ </div>
+ <button class="main" id="startBtn">Spiel starten</button>
+</section>
+
+<section id="reveal" class="hide">
+ <div class="dots" id="dots"></div>
+ <p class="who">Handy geben an</p>
+ <div class="pname" id="rName"></div>
+ <div class="card" id="rCard" role="button" tabindex="0"></div>
+ <button class="main" id="nextBtn">Verbergen &amp; weitergeben</button>
+</section>
+
+<section id="play" class="hide">
+ <div class="starter">Die erste Frage stellt<b id="starter"></b></div>
+ <div class="timer" id="timer">8:00</div>
+ <div class="bar"><i id="barI" style="width:100%"></i></div>
+ <div class="btns"><button id="pauseBtn">Pause</button><button id="plusBtn">+1 Minute</button></div>
+ <div class="btns"><button id="guessBtn" style="background:var(--red);color:#fff">Spion rät Ort</button><button class="main" id="solveBtn" style="min-height:48px;font-size:16px">Auflösen</button></div>
+ <div class="locH"><h2>Mögliche Orte</h2><span>Tippen zum Durchstreichen</span></div>
+ <div class="locs" id="locs"></div>
+</section>
+
+<section id="result" class="hide">
+ <div class="verdict" id="verdict"></div>
+ <div class="res r1"><div class="lbl" id="spyLbl">Der Spion war</div><div class="big" id="spyNames"></div></div>
+ <div class="res r2"><div class="lbl">Der Ort war</div><div class="big" id="locOut"></div></div>
+ <div class="roles" id="roles"></div>
+ <div class="btns"><button id="setupBtn">Einstellungen</button><button class="main" id="againBtn">Neue Runde</button></div>
+</section>
+
+<dialog id="rules">
+ <h2 style="font-size:26px">So geht's</h2>
+ <ol>
+  <li>Alle kennen denselben Ort und haben dort eine Rolle. Der Spion kennt den Ort nicht.</li>
+  <li>Gebt das Handy reihum weiter. Jeder deckt seine Karte allein auf.</li>
+  <li>Der Startspieler stellt einer Person eine Frage zum Ort. Wer antwortet, fragt als Nächstes. Keine Rückfrage an den, der gerade gefragt hat.</li>
+  <li>Die Spieler wollen den Spion finden. Der Spion will den Ort erraten, ohne aufzufallen.</li>
+  <li>Der Spion kann jederzeit „Spion rät Ort“ drücken. Richtig geraten: Der Spion gewinnt.</li>
+  <li>Läuft die Zeit ab, stimmt ihr ab. Habt ihr den Spion erwischt, gewinnen die Spieler. Sonst gewinnt der Spion.</li>
+ </ol>
+ <button class="main" id="closeRules">Verstanden</button>
+</dialog>
+<dialog id="guessDlg">
+ <h2 style="font-size:24px;margin-bottom:6px">Welcher Ort ist es?</h2>
+ <p class="note" style="margin:0 0 10px">Nur der Spion wählt. Die Wahl ist endgültig.</p>
+ <div class="locs" id="gLocs"></div>
+ <button class="ghost" id="closeGuess" style="width:100%">Abbrechen</button>
+</dialog>
+</main>
+
+<script src="game.js?v=2"></script>
+</body>
+</html>
