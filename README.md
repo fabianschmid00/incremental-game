@@ -7,6 +7,7 @@ Kleine Browserspiele für die Lerngruppe. Kein Login, kein Server, kein Build-Sc
 | Spiel | Ordner | Beschreibung |
 |---|---|---|
 | 📝✂️ Notiz-Schredder | [`notiz-schredder/`](notiz-schredder/) | Incremental-Game über das Schreddern von Lernnotizen. Mit Mehrspieler. |
+| 🏔️⛷️ Pistenkamm | [`pistenkamm/`](pistenkamm/) | Incremental-Game: Skipisten präparieren, vom Taschenkamm bis zum Pistenlaser. |
 
 Jedes Spiel lässt sich einzeln zum Home-Bildschirm hinzufügen (Android und iPhone).
 Jedes Spiel speichert nur im eigenen Browser.

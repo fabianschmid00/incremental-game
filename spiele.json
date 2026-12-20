@@ -6,6 +6,13 @@
       "emoji": "📝✂️",
       "beschreibung": "Incremental-Game: Schreddere deine Lernnotizen. Allein oder mit Freunden. Läuft weiter, wenn die App zu ist.",
       "mehrspieler": true
+    },
+    {
+      "id": "pistenkamm",
+      "name": "Pistenkamm",
+      "emoji": "🏔️⛷️",
+      "beschreibung": "Incremental-Game: Präpariere Skipisten mit dem Finger. Erst mit einem Kamm, am Ende mit einem Laser aus dem Weltall.",
+      "mehrspieler": false
     }
   ]
 }

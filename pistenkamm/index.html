@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pistenkamm – vom Taschenkamm zur Pistenraupe</title>
+  <meta name="description" content="Incremental-Game: Präpariere Skipisten. Erst mit einem Kamm, dann mit allem anderen.">
+  <meta name="theme-color" content="#14213d">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pistenkamm">
+  <!-- ?v=N must match CACHE in sw.js. Change both with: node tools/bump-version.js pistenkamm -->
+  <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../" aria-label="Alle Spiele">←</a>
+    <div class="counter">
+      <div class="money"><span id="money">0</span> €</div>
+      <div class="sub"><span id="income">0</span> €/s · <span id="stars" class="stars">★★★☆☆</span> <span id="rating">3,0</span></div>
+    </div>
+    <div class="top-right">
+      <div class="q-label">Piste</div>
+      <div class="q-value" id="quality">0 %</div>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="page active" id="page-piste">
+      <div class="slope-wrap" id="slope-wrap">
+        <canvas id="slope" aria-label="Skipiste. Wische darüber, um sie zu präparieren."></canvas>
+        <div class="slope-name" id="slope-name"></div>
+        <div class="event hidden" id="event">
+          <div class="event-head"><b id="event-name"></b><span id="event-time"></span></div>
+          <div class="bar"><div class="bar-fill" id="event-bar"></div></div>
+        </div>
+        <div class="boosts" id="boosts"></div>
+        <div class="toasts" id="toasts"></div>
+      </div>
+      <div class="toolbar">
+        <span class="tool-icon" id="tool-icon">🪮</span>
+        <span class="tool-name" id="tool-name">Taschenkamm</span>
+        <span class="tool-hint" id="tool-hint">Wische über die Piste!</span>
+      </div>
+    </section>
+
+    <section class="page" id="page-geraete">
+      <h2>🧹 Werkzeug</h2>
+      <p class="muted">Damit wischst du selbst über die Piste. Jedes neue Werkzeug ersetzt das alte. Das alte kommt ins Museum.</p>
+      <div id="tool-current" class="card"></div>
+      <ul id="tool-next" class="shop"></ul>
+      <h2>⬆️ Verbesserungen</h2>
+      <ul id="upgrades" class="shop"></ul>
+      <p class="muted" id="no-upgrades">Verdiene mehr Geld, dann gibt es hier Verbesserungen.</p>
+    </section>
+
+    <section class="page" id="page-personal">
+      <h2>👷 Personal</h2>
+      <div class="balance card" id="balance-personal"></div>
+      <div class="buy-mode">Kaufen: <button data-buy="1" class="mini active" type="button">×1</button><button data-buy="10" class="mini" type="button">×10</button><button data-buy="max" class="mini" type="button">Max</button></div>
+      <ul id="personal" class="shop"></ul>
+    </section>
+
+    <section class="page" id="page-lifte">
+      <h2>🚡 Lifte</h2>
+      <div class="balance card" id="balance-lifte"></div>
+      <div class="buy-mode">Kaufen: <button data-buy="1" class="mini active" type="button">×1</button><button data-buy="10" class="mini" type="button">×10</button><button data-buy="max" class="mini" type="button">Max</button></div>
+      <ul id="lifte" class="shop"></ul>
+    </section>
+
+    <section class="page" id="page-gebiet">
+      <h2>🗺️ Skigebiet</h2>
+      <p class="muted">Neue Pisten bringen mehr Geld pro Skifahrer. Sie sind aber härter: Werkzeug und Personal schaffen dort weniger.</p>
+      <ul id="pisten" class="shop"></ul>
+      <h2>🏁 Saisonende</h2>
+      <div class="card">
+        <p>Das Saisonende setzt Geld, Pisten, Werkzeug, Personal, Lifte und Verbesserungen zurück. Trophäen und Statistik bleiben.</p>
+        <p>Jede <b>goldene Schneeflocke</b> gibt für immer <b>+10 %</b> auf den Ticketpreis.</p>
+        <p>Goldene Schneeflocken: <b id="flakes-have">0</b> · Bei Saisonende neu: <b id="flakes-new">0</b></p>
+        <p class="muted small" id="flakes-next"></p>
+        <button id="season" class="btn danger" type="button" disabled>Saison beenden</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-mehr">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="trophaeen" type="button">🏆 Trophäen</button>
+        <button class="tab" data-tab="statistik" type="button">📊 Statistik</button>
+        <button class="tab" data-tab="einstellungen" type="button">⚙️ Mehr</button>
+      </nav>
+      <div class="tab-body" id="tab-trophaeen">
+        <p class="muted"><span id="ach-count">0</span> von <span id="ach-total">0</span> Trophäen</p>
+        <ul id="achievements" class="achievements"></ul>
+      </div>
+      <div class="tab-body hidden" id="tab-statistik">
+        <ul id="stats" class="stats"></ul>
+      </div>
+      <div class="tab-body hidden" id="tab-einstellungen">
+        <h3>📲 Als App installieren</h3>
+        <p class="muted">Das Spiel läuft weiter, wenn die App zu ist. Die Skifahrer fahren auch nachts. Sie haben Stirnlampen.</p>
+        <button id="install" class="btn hidden" type="button">Installieren</button>
+        <p class="muted small"><b>iPhone:</b> In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.<br><b>Android:</b> Im Chrome-Menü (⋮) auf „App installieren“ tippen.</p>
+        <h3>⚙️ Einstellungen</h3>
+        <label class="check"><input type="checkbox" id="opt-vibrate"> Vibration bei Bonus</label>
+        <label class="check"><input type="checkbox" id="opt-funk"> Funk und Bewertungen anzeigen</label>
+        <button id="show-help" class="btn" type="button">Anleitung zeigen</button>
+        <h3>🗑️ Neu anfangen</h3>
+        <p class="muted small">Löscht alles. Auch die Trophäen. Auch die Würde.</p>
+        <button id="reset" class="btn danger" type="button">Spielstand löschen</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bereiche">
+    <button class="nav active" data-page="piste" type="button"><span>🏔️</span><small>Piste</small></button>
+    <button class="nav" data-page="geraete" type="button"><span>🧹</span><small>Werkzeug</small><i class="dot hidden" id="dot-geraete"></i></button>
+    <button class="nav" data-page="personal" type="button"><span>👷</span><small>Personal</small><i class="dot hidden" id="dot-personal"></i></button>
+    <button class="nav" data-page="lifte" type="button"><span>🚡</span><small>Lifte</small><i class="dot hidden" id="dot-lifte"></i></button>
+    <button class="nav" data-page="gebiet" type="button"><span>🗺️</span><small>Gebiet</small><i class="dot hidden" id="dot-gebiet"></i></button>
+    <button class="nav" data-page="mehr" type="button"><span>🏆</span><small>Mehr</small></button>
+  </nav>
+
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div class="modal-buttons" id="modal-buttons"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=1"></script>
+  <script src="js/economy.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+  <script src="js/pwa.js?v=1"></script>
+</body>
+</html>

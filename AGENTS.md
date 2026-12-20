@@ -36,6 +36,7 @@ index.html, start.css, start.js   start page; reads spiele.json and shows one ca
 spiele.json                       list of games (id = folder name, name, emoji, beschreibung, mehrspieler)
 vorlage/                          minimal working game: copy it to start a new game
 notiz-schredder/                  the incremental game (see notiz-schredder/AGENTS.md)
+pistenkamm/                       ski slope grooming game (see pistenkamm/AGENTS.md)
 tools/check.js                    file and browser checks for every game (also runs in CI)
 tools/bump-version.js             raises the cache version of one game
 .github/workflows/pages.yml       check, then deploy to GitHub Pages
