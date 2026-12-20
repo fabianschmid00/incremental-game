@@ -169,7 +169,8 @@ const Net = (() => {
     "Klausur: Elektrotechnik", "Der T3000-Bericht (40 Seiten)", "Labor-Testat: Mikrocontroller",
     "Klausur: Werkstoffkunde", "Die Bachelorarbeit", "Überraschungstest", "Gruppenreferat: Projektmanagement",
     "Klausur: Modellierung & Simulation", "Klausur: Sensorik 2", "Klausur: Wärmemanagement",
-    "Die Studienarbeit", "TMT19 Gr. 3 Sammelklausur"];
+    "Die Studienarbeit", "TMT19 Gr. 3 Sammelklausur", "Master-Klausur: Roboterdynamik",
+    "Master-Klausur: Machine Learning", "Master-Klausur: Multiple View Geometry"];
   const BOSS_DURATION = 45; // seconds
 
   function publicBoss() {

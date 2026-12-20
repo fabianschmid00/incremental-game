@@ -20,7 +20,7 @@
   function freshState() {
     return {
       v: 1, ...freshRun(), allTotal: 0, diplomas: 0, name: "",
-      stats: { ipads: 0, notesShredded: 0, ownShredded: 0, giftsShredded: 0, giftsSent: 0, bossesBeaten: 0, crits: 0, clicks: 0, graduations: 0 },
+      stats: { masterShredded: 0, ipads: 0, notesShredded: 0, ownShredded: 0, giftsShredded: 0, giftsSent: 0, bossesBeaten: 0, crits: 0, clicks: 0, graduations: 0 },
       achievements: {}, myNotes: [], inbox: [], lastSave: Date.now(),
     };
   }
@@ -95,6 +95,9 @@
     } else if (S.stats.notesShredded >= 5 && Math.random() < IPAD_CHANCE) {
       const ip = IPAD_NOTES[Math.floor(Math.random() * IPAD_NOTES.length)];
       n = { ...ip, subject: "Tablet", kind: "ipad" };
+    } else if (Math.random() < MASTER_CHANCE) {
+      const mn = MASTER_NOTES[Math.floor(Math.random() * MASTER_NOTES.length)];
+      n = { ...mn, kind: "master" };
     } else if (S.myNotes.length && Math.random() < 0.5) {
       const idx = Math.floor(Math.random() * S.myNotes.length);
       const m = S.myNotes.splice(idx, 1)[0];
@@ -124,7 +127,9 @@
     $("note-from").textContent = n.kind === "gift" ? `✈️ geworfen von ${n.from} · ${GIFT_BONUS}× Bonus` :
       n.kind === "own" ? `✍️ deine Notiz · ${OWN_BONUS}× Bonus` :
       n.kind === "ipad" ? `🍏 Das ist kein Papier. ${IPAD_BONUS}× Bonus. Egal, weiter!` :
+      n.kind === "master" ? `⭐ Seltene Master-Notiz · ${MASTER_BONUS}× Bonus` :
       n.lecturer ? `🎓 Vorlesung bei ${n.lecturer}` : "";
+    el.classList.toggle("master", n.kind === "master");
     el.classList.toggle("ipad", n.kind === "ipad");
     const color = n.kind === "ipad" ? "#4a4d57" : SUBJECT_COLORS[n.subject] || "#fff6a8";
     if (n.kind === "ipad") toast("😳 Moment … das ist doch kein Papier?!");
@@ -171,6 +176,7 @@
     if (n.kind === "own") bonus *= OWN_BONUS;
     if (n.kind === "gift") bonus *= GIFT_BONUS;
     if (n.kind === "ipad") bonus *= IPAD_BONUS;
+    if (n.kind === "master") { bonus *= MASTER_BONUS; S.stats.masterShredded++; }
     gain(bonus);
     S.stats.notesShredded++;
     if (n.kind === "own") { S.stats.ownShredded++; Net.connected && Net.send({ t: "feed", text: `hat eine eigene Notiz geschreddert: „${n.title}“ ✍️` }); }
@@ -409,7 +415,7 @@
       ["Notizen geschreddert", S.stats.notesShredded], ["Eigene Notizen geschreddert", S.stats.ownShredded],
       ["Geworfene Notizen geschreddert", S.stats.giftsShredded], ["Notizen geworfen", S.stats.giftsSent],
       ["Abschlussprüfungen zerstört", S.stats.bossesBeaten], ["Risse", S.stats.clicks],
-      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Abschlüsse", S.stats.graduations],
+      ["Kritische Risse", S.stats.crits], ["Geschredderte iPads", S.stats.ipads], ["Master-Notizen geschreddert", S.stats.masterShredded], ["Abschlüsse", S.stats.graduations],
     ];
     const ul = $("stats");
     ul.textContent = "";

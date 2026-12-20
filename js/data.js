@@ -103,6 +103,37 @@ const DHBW_NOTES = [
 ];
 NOTE_LIBRARY.push(...DHBW_NOTES, ...DHBW_NOTES.slice(0, 15)); // häufiger als die Schulnotizen
 
+// Seltene Notizen aus dem Master, nach den Notability-Notizen in deinem Master-Ordner.
+const MASTER_CHANCE = 0.08;
+const MASTER_BONUS = 4;
+const MASTER_NOTES = [
+  // Nach deinen Notability-Notizen aus dem Master (TUM):
+  { subject: "Machine Learning", lecturer: "Prof. Günnemann", title: "Retake, 10. April 2024", text: "20 Seiten, 9 Aufgaben, 120 Minuten. Erster Satz: „Place student sticker here.“ Das war die einzige Aufgabe, die ich sicher konnte." },
+  { subject: "Machine Learning", lecturer: "Prof. Günnemann", title: "Altklausuren 2019–2023", text: "exam_2019, repeat_2019, exam_2020, exam_2023, repeat_2023. Mein Gehirn ist jetzt ein Lookup-Table. Generalisiert null." },
+  { subject: "Machine Learning", lecturer: "Prof. Günnemann", title: "Bias-Variance-Tradeoff", text: "Zu einfach: Underfitting. Zu komplex: Overfitting. Ich habe mich auf die Altklausuren overfittet. Die neue Klausur war anders." },
+  { subject: "Machine Learning", lecturer: "Prof. Günnemann", title: "Gradient Descent", text: "Schritt in Richtung negativer Gradient. Lernrate zu groß: divergiert. Zu klein: Abgabe verpasst." },
+  { subject: "Computer Vision", lecturer: "Prof. Cremers", title: "Lucas-Kanade (Blatt 5)", text: "Minimierer v̂ = −M⁻¹q. „Beweisen Sie.“ Ich habe bewiesen, dass ich am Mittwoch um 16:15 Uhr lieber schlafe." },
+  { subject: "Computer Vision", lecturer: "Prof. Cremers", title: "Lineare Algebra (Kapitel 1)", text: "Vektorräume, lineare Abbildungen, SVD: A = UΣVᵀ. Steht auf der Folie „Mathematical Background“. Background. Haha. Das ist alles." },
+  { subject: "Computer Vision", lecturer: "Prof. Cremers", title: "Epipolargeometrie", text: "x₂ᵀ E x₁ = 0 mit E = [t]× R. Zwei Kameras sehen mehr als eine. Zwei Leute in der Lerngruppe lernen weniger als einer." },
+  { subject: "Computer Vision", lecturer: "Prof. Cremers", title: "Perspective Projection", text: "Das ist der komplette handschriftliche Inhalt meiner „CV2 Summary“. Seite 1: „Perspective Projection“. Sonst nichts. Effizient." },
+  { subject: "Computer Vision", lecturer: "Prof. Cremers", title: "Geschwärzte Altklausur", text: "ss22-blacked, ss24-blacked. Lösungen geschwärzt. Ich habe 20 Minuten versucht, durch den Balken zu lesen. Sehr Computer Vision." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Formelhilfe v1.5", text: "d/dt (k□) = k□̇ + kω̃k k□. Die Formelhilfe hat 4 Seiten. Ich brauche eine Formelhilfe für die Formelhilfe." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Inverse Jacobi (Übung 5)", text: "Blockschaltbild zeichnen, mit „so vielen positiv definiten Konstanten K, wie nötig“. Ich nehme 47. Sicher ist sicher." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Komfortpose", text: "Nullraumprojektion: Der redundante Roboter soll möglichst nah an der Komfortpose q = 0 bleiben. Meine Komfortpose: Sofa, q = 0." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Projektiver Newton-Euler (Übung 7)", text: "„Wir gehen davon aus, dass dies bereits für alle Körper bis auf Körper 3 geschehen ist.“ Körper 3 bin ich. Ich bin nie fertig." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Newton-Raphson", text: "q_{k+1} = q_k + J⁻¹(w_d − w_k). Konvergiert schnell, wenn man nah dran startet. Ich starte nie nah dran." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Good to know", text: "„Matrix dimensions: rows × columns!“ Mit Ausrufezeichen. Diese Lektion hat mich 3 Punkte gekostet." },
+  { subject: "Roboterdynamik", lecturer: "Lehrstuhl für Angewandte Mechanik", title: "Automatic Supervisory Control", text: "Darunter auf meiner Notiz: 😐😐🙂🙁😐🙂. Das ist kein Regelkreis. Das ist mein Gefühlsverlauf in der Vorlesung." },
+  { subject: "Deep Learning", title: "Tutorial 2: Math Recap", text: "Kettenregel, Jacobi-Matrix, Matrixableitungen. „Recap“ heißt: Das hättest du schon können sollen." },
+  { subject: "Artificial Intelligence", title: "Introduction", text: "Agenten, Umgebungen, rationale Entscheidungen. Ein rationaler Agent hätte früher angefangen zu lernen." },
+  { subject: "3D Scanning", title: "Rigid Reconstruction", text: "ICP: nächsten Punkt finden, ausrichten, wiederholen. Konvergiert nur lokal. Wie meine Motivation." },
+  { subject: "3D Scanning", title: "Faces & Bodies", text: "Parametrische Modelle für Gesicht und Körper. Mein Gesicht in der Klausur: ein neuer Blendshape." },
+  { subject: "Seminar", title: "Gaze Estimation", text: "Blickrichtung schätzen, mit Unsicherheit. Das Modell sagt: Ich schaue aufs Paper. Realität: aufs Handy." },
+  { subject: "Autonomous Truck", title: "Trailer-Konzepte", text: "Handschriftlicher Inhalt: „13,06“ und „76,94“. Keine Einheit. Kein Kontext. Ergibt zusammen 90. Zufall? Ja." },
+  { subject: "Makeathon", title: "Reply Challenge", text: "1) Bilder lesen ✓ 2) Karte ✓ 3) Objekte erkennen ✗ 4) 3D-Posen ✗ 5) Drohnen-Ziel ✓ 6) KMZ-Datei ✓. Die Drohne fliegt zielsicher zu nichts." },
+  { subject: "Autonome Systeme", title: "Kalman-Filter", text: "Vorhersage, dann Korrektur mit Messung. Ich mache nur Vorhersagen. Keine Korrektur. Daher die Noten." },
+];
+
 const SUBJECT_COLORS = {
   Mathe: "#fff6a8", Bio: "#c9f5c0", Geschichte: "#ffd9a8", Chemie: "#c8e9ff",
   Physik: "#e3d4ff", Deutsch: "#ffd1dc", Englisch: "#d6e4ff", Erdkunde: "#d4f1e6", Informatik: "#e6e6e6",
@@ -112,7 +143,9 @@ const SUBJECT_COLORS = {
   Regelungstechnik: "#e8dcff", Messtechnik: "#dff7e6", Digitaltechnik: "#e2ecf5", Mikrocontroller: "#d7f4ee",
   Konstruktion: "#dbe8ff", Werkstoffkunde: "#ece4da", Fertigungstechnik: "#f1e6d6", Fluidtechnik: "#d6f2ff",
   Antriebstechnik: "#ffe5d6", Sensorik: "#d9f3f7", "Modellierung & Simulation": "#e7e0ff", Wärmemanagement: "#ffd8cc", Systemtheorie: "#efe2ff", Robotik: "#e4f5d9", Projektmanagement: "#ffe8ef",
-  "Wissenschaftliches Arbeiten": "#f5f0e6", BWL: "#f7e2c0", Praxisphase: "#e9f7ce",
+  "Wissenschaftliches Arbeiten": "#f5f0e6", "Machine Learning": "#fff3c4", "Deep Learning": "#ffeab0",
+  "Artificial Intelligence": "#fff0d0", "Computer Vision": "#e0f0ff", Roboterdynamik: "#ffe6cc", "3D Scanning": "#e8ffe0",
+  Seminar: "#f4e8ff", "Autonomous Truck": "#e4ecf4", Makeathon: "#ffe0e8", "Autonome Systeme": "#e0f7f0", BWL: "#f7e2c0", Praxisphase: "#e9f7ce",
 };
 
 // Automatische Schredder. cps = Schnipsel pro Sekunde für eine Einheit.
@@ -184,6 +217,7 @@ const ACHIEVEMENTS = [
   { id: "crit",     name: "Kritischer Treffer",    desc: "Lande einen kritischen Riss.",               check: (s) => s.stats.crits >= 1 },
   { id: "ipad",     name: "Ups, 800 €",            desc: "Schreddere aus Versehen ein iPad.",          check: (s) => s.stats.ipads >= 1 },
   { id: "ipad5",    name: "Apple hasst diesen Trick", desc: "Schreddere 5 iPads.",                      check: (s) => s.stats.ipads >= 5 },
+  { id: "master",   name: "Master of Desaster",    desc: "Schreddere eine seltene Master-Notiz.",      check: (s) => s.stats.masterShredded >= 1 },
   { id: "clicks",   name: "Sehnenscheiden­entzündung", desc: "Reiße 5.000 Mal.",                        check: (s) => s.stats.clicks >= 5000 },
 ];
 

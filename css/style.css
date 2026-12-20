@@ -237,3 +237,7 @@ body, button, .desk, .note, .boss-card { touch-action: manipulation; -webkit-tap
 .howto li { margin: .25rem 0; }
 .sym { display: inline-block; background: #eef; border-radius: 4px; padding: 0 .3rem; }
 .modal-buttons { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; margin-top: .8rem; }
+
+/* rare master note */
+.note.master { box-shadow: 0 0 0 3px #ffd166, 0 0 22px #ffd166, 0 6px 14px rgba(0,0,0,.3); }
+.note.master .note-from { color: #b07800; font-weight: 700; }
