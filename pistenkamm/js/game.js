@@ -587,18 +587,29 @@
     if (toastQueue.length > 4) toastQueue.shift();
     toastQueue.push({ html, cls });
   }
+  // Messages show one at a time in the strip under the slope, so they never cover it.
+  const TIPS = [
+    "Tipp: Zieh eine ganze Bahn von oben bis unten.", "Tipp: Tipp gestürzte Skifahrer an. Sie geben Trinkgeld.",
+    "Tipp: Mehr Lifte = mehr Geld, aber auch mehr Buckel.", "Tipp: Personal präpariert auch, wenn die App zu ist.",
+    "Tipp: Fang die goldene Schneeflocke ✨.", "Tipp: Tipp Müll und Murmeltiere von der Piste.",
+  ];
+  let tipShown = false;
   function updateToasts(dt) {
     toastBusy -= dt;
-    if (toastBusy > 0 || !toastQueue.length) return;
+    const box = $("toasts");
+    if (toastBusy > 0) return;
+    if (!toastQueue.length) {
+      if (!tipShown) { tipShown = true; box.innerHTML = `<div class="tip">${esc(pick(TIPS))}</div>`; }
+      return;
+    }
+    tipShown = false;
     const t = toastQueue.shift();
     const el = document.createElement("div");
     el.className = "toast " + t.cls;
     el.innerHTML = t.html;
-    const box = $("toasts");
+    box.innerHTML = "";
     box.appendChild(el);
-    while (box.children.length > 2) box.firstChild.remove();
-    toastBusy = 1.2;
-    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 350); }, 5200);
+    toastBusy = toastQueue.length ? 3.5 : 6;
   }
   function modal(title, html, buttons) {
     $("modal-title").textContent = title;
@@ -942,6 +953,15 @@
   }
 
   // ---------- start ----------
+  // Second guard against zoom on iOS: pinch gestures and a fast second tap on the same spot.
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
+  document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+  let lastTouchEnd = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd < 350 && !e.target.closest("button, a, input, textarea, select, label")) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
   window.addEventListener("resize", resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe($("slope-wrap"));
   window.addEventListener("pagehide", save);

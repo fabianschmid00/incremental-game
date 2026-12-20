@@ -7,6 +7,13 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
+/* iOS: with a translucent status bar the viewport is too short by the status bar height. index.html uses
+   the "black" status bar, so env(safe-area-inset-top) is 0 there and this rule changes nothing. It stays as
+   a guard. The bars sit inside body (position: absolute), not on the viewport (position: fixed). */
+@media (display-mode: standalone) { html { height: calc(100% + env(safe-area-inset-top)); } }
+body { position: relative; }
+/* No double-tap zoom anywhere (iOS zooms when you tap the same spot quickly). */
+html, body, .app, .page, .top, .bottom-nav, .toasts, .toolbar { touch-action: manipulation; }
 body {
   background: var(--bg); color: var(--ink);
   font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -22,7 +29,7 @@ h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
 
 /* ---------- app layout: fixed header, page area, bottom nav ---------- */
 .top {
-  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  position: absolute; inset: 0 0 auto 0; z-index: 10;
   height: calc(var(--top-h) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 6px);
   display: flex; align-items: center; gap: 8px;
@@ -38,7 +45,7 @@ h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
 .q-value { font-size: 1.15rem; font-weight: 800; }
 
 .app {
-  position: fixed; z-index: 1;
+  position: absolute; z-index: 1;
   top: calc(var(--top-h) + env(safe-area-inset-top));
   bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   left: 0; right: 0;
@@ -53,7 +60,7 @@ h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
 .page:not(#page-piste) > * { max-width: 720px; margin-left: auto; margin-right: auto; }
 
 .bottom-nav {
-  position: fixed; inset: auto 0 0 0; z-index: 10;
+  position: absolute; inset: auto 0 0 0; z-index: 10;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: flex; background: #0f1a31; border-top: 1px solid var(--line);
@@ -83,19 +90,20 @@ h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
 .bar-fill { height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
 .boosts { position: absolute; right: 8px; bottom: 34px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; pointer-events: none; z-index: 2; }
 .boost { background: rgba(255, 183, 3, .92); color: #241a00; font-weight: 700; font-size: .78rem; border-radius: 99px; padding: 2px 9px; }
-.toasts { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 4; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-.event:not(.hidden) ~ .boosts ~ .toasts { top: 62px; }
-.toast {
-  background: rgba(15, 26, 49, .92); color: var(--ink); border-radius: 12px; padding: 8px 12px; font-size: .88rem;
-  border-left: 4px solid var(--line); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); animation: toast-in .25s ease-out;
+.toasts { position: relative; height: 3.3rem; flex: none; overflow: hidden; background: var(--bg); border-top: 1px solid var(--line); pointer-events: none; }
+.toast, .tip {
+  position: absolute; inset: 0; padding: 5px 12px 5px 10px; font-size: .82rem; line-height: 1.3; color: var(--ink);
+  border-left: 4px solid var(--line); animation: toast-in .25s ease-out;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+.tip { color: var(--muted); border-left-color: transparent; animation: none; }
 .toast.review { border-left-color: var(--accent); }
 .toast.funk { border-left-color: #8ecae6; }
 .toast.trophy { border-left-color: var(--good); }
 .toast.bad { border-left-color: var(--bad); }
-.toast .who { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
-.toast.out { opacity: 0; transform: translateY(-6px); transition: all .3s; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.toast .who { color: var(--muted); font-size: .76rem; margin-left: 4px; }
+.toast.out { opacity: 0; transition: opacity .3s; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .toolbar {
   display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--bg2); border-top: 1px solid var(--line);
@@ -172,5 +180,5 @@ h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
 @media (min-width: 900px) {
   .slope-wrap { max-width: 560px; width: 100%; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
   #page-piste { background: #0f1a31; }
-  .toolbar { max-width: 560px; width: 100%; margin: 0 auto; }
+  .toolbar, .toasts { max-width: 560px; width: 100%; margin: 0 auto; }
 }

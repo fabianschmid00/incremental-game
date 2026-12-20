@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Pistenkamm – vom Taschenkamm zur Pistenraupe</title>
   <meta name="description" content="Incremental-Game: Präpariere Skipisten. Erst mit einem Kamm, dann mit allem anderen.">
   <meta name="theme-color" content="#14213d">
@@ -12,10 +12,12 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- "black", not "black-translucent": with translucent, iOS blurs the header under the Dynamic Island
+       and makes the viewport too short (gap at the bottom). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Pistenkamm">
   <!-- ?v=N must match CACHE in sw.js. Change both with: node tools/bump-version.js pistenkamm -->
-  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
   <header class="top">
@@ -40,8 +42,8 @@
           <div class="bar"><div class="bar-fill" id="event-bar"></div></div>
         </div>
         <div class="boosts" id="boosts"></div>
-        <div class="toasts" id="toasts"></div>
       </div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
       <div class="toolbar">
         <span class="tool-icon" id="tool-icon">🪮</span>
         <span class="tool-name" id="tool-name">Taschenkamm</span>
@@ -133,9 +135,9 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=1"></script>
-  <script src="js/economy.js?v=1"></script>
-  <script src="js/game.js?v=1"></script>
-  <script src="js/pwa.js?v=1"></script>
+  <script src="js/data.js?v=2"></script>
+  <script src="js/economy.js?v=2"></script>
+  <script src="js/game.js?v=2"></script>
+  <script src="js/pwa.js?v=2"></script>
 </body>
 </html>
