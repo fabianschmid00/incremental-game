@@ -2,20 +2,29 @@
 (() => {
 const SAVE_KEY = "imposter:settings-v1";
 const W={
- "Essen":["Pizza","Sushi","Brezel","Spaghetti","Döner","Pfannkuchen","Weißwurst","Lasagne","Schnitzel","Burger","Croissant","Käsespätzle","Currywurst","Tacos","Apfelstrudel","Popcorn","Ramen","Kartoffelsalat","Eis","Müsli"],
- "Tiere":["Elefant","Pinguin","Giraffe","Hai","Eichhörnchen","Krokodil","Igel","Papagei","Kuh","Delfin","Fledermaus","Schnecke","Löwe","Känguru","Biene","Eule","Pferd","Oktopus","Faultier","Fuchs"],
- "Orte":["Strand","Krankenhaus","Flughafen","Kino","Schule","Bibliothek","Zoo","Supermarkt","Kirche","Fitnessstudio","Bahnhof","Zahnarztpraxis","Campingplatz","Museum","Freibad","Oktoberfest","Skigebiet","Bäckerei","Gefängnis","U-Bahn"],
- "Berufe":["Pilot","Feuerwehrmann","Zahnarzt","Koch","Lehrer","Polizist","Bäcker","Friseur","Astronaut","Programmierer","Gärtner","Tierarzt","Richter","Busfahrer","Fotograf","Elektriker","Krankenpfleger","Briefträger","Schauspieler","Bauer"],
- "Sport":["Fußball","Tennis","Skifahren","Schwimmen","Boxen","Golf","Basketball","Klettern","Surfen","Marathon","Yoga","Eishockey","Volleyball","Reiten","Tischtennis","Radfahren","Bowling","Fechten","Rudern","Darts"],
- "Gegenstände":["Regenschirm","Zahnbürste","Kühlschrank","Schlüssel","Brille","Kerze","Handy","Kopfhörer","Spiegel","Rucksack","Taschenlampe","Uhr","Staubsauger","Fahrrad","Schere","Kissen","Koffer","Gitarre","Tesafilm","Wecker"],
- "Freizeit":["Grillen","Wandern","Karaoke","Kinoabend","Picknick","Brettspiel","Zelten","Konzert","Flohmarkt","Shoppen","Angeln","Gaming","Kochen","Tanzen","Joggen","Sauna","Lesen","Festival","Bouldern","Escape Room"]
+ "Essen":["Pizza","Sushi","Brezel","Spaghetti","Döner","Pfannkuchen","Weißwurst","Lasagne","Schnitzel","Burger","Croissant","Käsespätzle","Currywurst","Tacos","Apfelstrudel","Popcorn","Ramen","Kartoffelsalat","Eis","Müsli","Gulasch","Maultaschen","Fondue","Raclette","Pommes","Waffeln","Burrito","Falafel","Kaiserschmarrn","Leberkäse"],
+ "Getränke":["Kaffee","Tee","Cola","Bier","Wein","Sekt","Apfelschorle","Milch","Kakao","Glühwein","Smoothie","Limonade","Energydrink","Eistee","Wasser","Orangensaft","Cocktail","Radler","Espresso","Milchshake","Spezi","Bubble Tea","Whisky","Sangria","Mojito","Eierlikör","Schnaps","Ayran","Matcha","Tomatensaft"],
+ "Tiere":["Elefant","Pinguin","Giraffe","Hai","Eichhörnchen","Krokodil","Igel","Papagei","Kuh","Delfin","Fledermaus","Schnecke","Löwe","Känguru","Biene","Eule","Pferd","Oktopus","Faultier","Fuchs","Zebra","Nashorn","Wal","Ameise","Spinne","Flamingo","Wolf","Bär","Schildkröte","Qualle"],
+ "Orte":["Strand","Krankenhaus","Flughafen","Kino","Schule","Bibliothek","Zoo","Supermarkt","Kirche","Fitnessstudio","Bahnhof","Zahnarztpraxis","Campingplatz","Museum","Freibad","Oktoberfest","Skigebiet","Bäckerei","Gefängnis","U-Bahn","Friedhof","Tankstelle","Rathaus","Bauernhof","Leuchtturm","Wüste","Burg","Waschanlage","Kreuzfahrtschiff","Weihnachtsmarkt"],
+ "Länder & Städte":["Italien","Japan","Australien","Ägypten","Brasilien","Kanada","Schweiz","Island","Mexiko","Indien","China","Frankreich","Spanien","Griechenland","Norwegen","Kenia","USA","Paris","New York","London","Rom","Venedig","Berlin","München","Hamburg","Wien","Tokio","Las Vegas","Dubai","Hawaii"],
+ "Berufe":["Pilot","Feuerwehrmann","Zahnarzt","Koch","Lehrer","Polizist","Bäcker","Friseur","Astronaut","Programmierer","Gärtner","Tierarzt","Richter","Busfahrer","Fotograf","Elektriker","Krankenpfleger","Briefträger","Schauspieler","Bauer","Detektiv","Zauberer","Müllmann","Tätowierer","Hebamme","Dachdecker","Kapitän","Influencer","Bestatter","Imker"],
+ "Sport":["Fußball","Tennis","Skifahren","Schwimmen","Boxen","Golf","Basketball","Klettern","Surfen","Marathon","Yoga","Eishockey","Volleyball","Reiten","Tischtennis","Radfahren","Bowling","Fechten","Rudern","Darts","Handball","Badminton","Snowboarden","Turmspringen","Sumo","Minigolf","Skateboarden","Biathlon","Wasserball","Kegeln"],
+ "Freizeit":["Grillen","Wandern","Karaoke","Kinoabend","Picknick","Brettspiel","Zelten","Konzert","Flohmarkt","Shoppen","Angeln","Gaming","Kochen","Tanzen","Joggen","Sauna","Lesen","Festival","Bouldern","Escape Room","Billard","Puzzeln","Malen","Stricken","Gärtnern","Klettergarten","Kartfahren","Freizeitpark","Fotografieren","Tauchen"],
+ "Gegenstände":["Regenschirm","Zahnbürste","Kühlschrank","Schlüssel","Brille","Kerze","Handy","Kopfhörer","Spiegel","Rucksack","Taschenlampe","Uhr","Staubsauger","Bilderrahmen","Schere","Kissen","Koffer","Luftmatratze","Tesafilm","Wecker","Föhn","Bügeleisen","Fernbedienung","Feuerzeug","Regal","Toaster","Hammer","Kugelschreiber","Sonnenbrille","Geldbeutel"],
+ "Kleidung":["Jeans","Krawatte","Badehose","Bikini","Socken","Mütze","Schal","Handschuhe","Gummistiefel","Lederhose","Dirndl","Pyjama","Anzug","Hoodie","Sneaker","Flip-Flops","Cap","Rock","Bademantel","Gürtel","Regenjacke","Kimono","Taucheranzug","Stöckelschuhe","Unterhose","Sombrero","Helm","Weste","Fliege","Strumpfhose"],
+ "Fahrzeuge":["Auto","Fahrrad","Motorrad","Traktor","Hubschrauber","Heißluftballon","Segelboot","U-Boot","Rakete","Panzer","Straßenbahn","Feuerwehrauto","Krankenwagen","Wohnmobil","Roller","Kanu","Gondel","Bagger","Müllauto","Taxi","Polizeiauto","Segelflugzeug","Tretboot","Inliner","Skateboard","Schlitten","Kutsche","Zeppelin","Pistenraupe","Jetski"],
+ "Natur":["Vulkan","Wasserfall","Gewitter","Regenbogen","Tornado","Gletscher","Höhle","Insel","Wald","Sonnenuntergang","Nebel","Lawine","Erdbeben","Polarlicht","Kaktus","Pilz","Sonnenblume","Moos","Korallenriff","Ebbe","Schneeflocke","Hagel","Mond","Komet","Sternschnuppe","Moor","Düne","Quelle","Tsunami","Eiche"],
+ "Musik":["Gitarre","Klavier","Schlagzeug","Geige","Trompete","Blockflöte","Harfe","Dudelsack","Akkordeon","Saxofon","Triangel","Mundharmonika","Kontrabass","Ukulele","Xylophon","Orgel","Tuba","Alphorn","Bongos","Mikrofon","DJ-Pult","Querflöte","Cello","Posaune","Banjo","Tamburin","Kastagnetten","Keyboard","Panflöte","Kirchenglocke"],
+ "Fantasy & Märchen":["Drache","Einhorn","Vampir","Werwolf","Hexe","Zwerg","Riese","Meerjungfrau","Zombie","Geist","Fee","Troll","Zauberstab","Rotkäppchen","Schneewittchen","Aschenputtel","Hänsel und Gretel","Rapunzel","Froschkönig","Pirat","Ritter","Prinzessin","Schatzkarte","Fliegender Teppich","Flaschengeist","Kobold","Phönix","Mumie","Alien","Roboter"],
+ "Feste":["Weihnachten","Ostern","Silvester","Geburtstag","Hochzeit","Halloween","Karneval","Taufe","Junggesellenabschied","Abiball","Einschulung","Valentinstag","Muttertag","Sankt Martin","Nikolaus","Polterabend","Grillparty","Babyparty","Weihnachtsfeier","Einweihungsparty","Kindergeburtstag","Schützenfest","Tanz in den Mai","Thanksgiving","Chinesisches Neujahr","Silberhochzeit","Dorffest","Public Viewing","Sommerfest","Erntedank"],
+ "Uni & Schule":["Mensa","Hörsaal","Klausur","Hausaufgaben","Pausenhof","Zeugnis","Spickzettel","Referat","Abschlussfeier","Semesterferien","Tafel","Taschenrechner","Stundenplan","Klassenfahrt","Nachhilfe","Lerngruppe","Bibliotheksausweis","Wohnheim","WG-Party","Prüfungsangst","Erstsemester","Professor","Schulranzen","Lehrerzimmer","Elternabend","Sportunterricht","Nachsitzen","Diplom","Ersti-Woche","Abschlussarbeit"]
 };
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eye='<svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 let S;
 const def={phase:"setup",players:[],imp:1,mins:3,hint:true,cats:Object.keys(W),r:null};
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({players:S.players,imp:S.imp,mins:S.mins,hint:S.hint,cats:S.cats}))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({players:S.players,imp:S.imp,mins:S.mins,hint:S.hint,cats:S.cats,known:Object.keys(W)}))}catch(e){}}
 function rnd(n){return Math.floor(Math.random()*n)}
 
 function show(p){S.phase=p;for(const id of["setup","reveal","play","result"])$(id).classList.toggle("hide",id!==p);scrollTo(0,0)}
@@ -27,6 +36,8 @@ function drawSetup(){
  if(S.imp>maxImp)S.imp=maxImp;
  $("impV").textContent=S.imp;$("minsV").textContent=S.mins;$("hint").checked=S.hint;
  const n=S.players.length;
+ const words=S.cats.reduce((a,c)=>a+W[c].length,0);
+ $("cNote").textContent=S.cats.length?`${S.cats.length} von ${Object.keys(W).length} Kategorien, ${words} Begriffe.`:"Wähl mindestens eine Kategorie.";
  $("pNote").textContent=n<3?`Noch ${3-n} Spieler nötig.`:`${n} Spieler bereit.`;
  $("startBtn").disabled=n<3||!S.cats.length;$("startBtn").style.opacity=$("startBtn").disabled?.4:1;
  save();
@@ -103,6 +114,9 @@ function start(){
  S=Object.assign({},def,saved,{phase:"setup",r:null});
  if(!Array.isArray(S.players))S.players=[];
  if(!Array.isArray(S.cats))S.cats=Object.keys(W);
+ // New categories start selected. "known" lists the categories the save already offered.
+ const known=Array.isArray(saved.known)?saved.known:["Essen","Tiere","Orte","Berufe","Sport","Gegenstände","Freizeit"];
+ for(const c of Object.keys(W))if(!known.includes(c)&&!S.cats.includes(c))S.cats.push(c);
  S.cats=S.cats.filter(c=>W[c]);
  if(S.phase!=="setup"&&!S.r)S.phase="setup";
  drawSetup();show("setup");

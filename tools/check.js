@@ -8,7 +8,7 @@
 //   - the service worker deletes only its own old caches (all games share one origin)
 //   - every local file in index.html and in the FILES list of sw.js exists
 //   - every literal localStorage key starts with the folder name (old keys: see LEGACY_KEYS)
-//   - study jokes (STUDY_WORDS) appear only in the games listed in STUDY_GAMES
+//   - references to the owner's study (STUDY_WORDS, lecturers of notiz-schredder) appear only in STUDY_GAMES
 // Browser checks (Chromium, phone and desktop size):
 //   - the start page shows one card per game
 //   - each game loads with no JavaScript errors, no failed requests and no sideways scrolling
@@ -17,9 +17,12 @@ const fs = require("fs"), path = require("path"), http = require("http");
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(__dirname, "out");
 const LEGACY_KEYS = { "notiz-schredder": ["noteshredder-save-v1", "welcome-seen"] };
-// References to the study belong only to these games (AGENTS.md, rule 10).
+// References to the owner's study belong only to these games (AGENTS.md, rule 10).
+// General study words (Student, Mensa, Klausur ...) are allowed everywhere.
 const STUDY_GAMES = ["notiz-schredder"];
-const STUDY_WORDS = /\b(DHBW|Mechatronik\w*|Mechatroniker\w*|TMT ?19|Vorlesung\w*|Dozent\w*|Klausur\w*|Semester\w*|Theoriephase|Praxisphase|Bachelorarbeit|Masterarbeit|Mensa\w*|Studium|Studierende\w*|Student\w*|T[123]000|Prof\.)/;
+const STUDY_WORDS = /\b(DHBW|Mechatroni\w*|TMT ?19|T[123]000|Theoriephase|Praxisphase|Klassenchat\w*|Kornfuzius|Günnemann|Cremers)/;
+// The lecturer names of notiz-schredder are its own jokes: other games must not use them.
+const LECTURERS = [...new Set([...fs.readFileSync(path.join(ROOT, "notiz-schredder/js/data.js"), "utf8").matchAll(/lecturer:\s*"([^"]+)"/g)].map((m) => m[1]))];
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
@@ -67,8 +70,8 @@ function checkGame(id) {
     for (const f of [...jsFiles, path.join(dir, "index.html"), path.join(dir, "README.md")]) {
       if (!fs.existsSync(f)) continue;
       fs.readFileSync(f, "utf8").split("\n").forEach((line, n) => {
-        const m = line.match(STUDY_WORDS);
-        if (m) fail(id, `study reference "${m[0]}" in ${path.relative(ROOT, f)}:${n + 1}. Study jokes belong only in ${STUDY_GAMES.join(", ")} (AGENTS.md rule 10)`);
+        const m = line.match(STUDY_WORDS) || [LECTURERS.find((l) => line.includes(l))].filter(Boolean);
+        if (m.length) fail(id, `study reference "${m[0]}" in ${path.relative(ROOT, f)}:${n + 1}. Study jokes belong only in ${STUDY_GAMES.join(", ")} (AGENTS.md rule 10)`);
       });
     }
   }

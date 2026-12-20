@@ -2,34 +2,47 @@
 (() => {
 const SAVE_KEY = "spion:settings-v1";
 const L={
- "Flugzeug":["Pilot","Flugbegleiter","Passagier 1. Klasse","Passagier Economy","Mechaniker","Flugsicherheitsbegleiter"],
- "Krankenhaus":["Chirurg","Krankenpfleger","Patient","Besucher","Pathologe","Notarzt"],
- "Schule":["Lehrer","Schüler","Hausmeister","Rektor","Sportlehrer","Elternvertreter"],
- "Strand":["Rettungsschwimmer","Surfer","Eisverkäufer","Tourist","Fotograf","Kind mit Sandburg"],
- "Restaurant":["Koch","Kellner","Gast","Restaurantkritiker","Spüler","Sommelier"],
- "Bank":["Kassierer","Filialleiter","Sicherheitsmann","Kunde","Bankräuber","Berater"],
- "Kino":["Kartenverkäufer","Zuschauer","Filmvorführer","Popcornverkäufer","Pärchen beim Date","Filmkritiker"],
- "Polizeiwache":["Kommissar","Verdächtiger","Anwalt","Streifenpolizist","Zeuge","Journalist"],
- "Supermarkt":["Kassierer","Kunde","Filialleiter","Regalauffüller","Metzger","Ladendetektiv"],
- "Zirkus":["Clown","Akrobat","Dompteur","Zuschauer","Zauberer","Zirkusdirektor"],
- "Raumstation":["Kommandant","Ingenieur","Wissenschaftler","Arzt","Weltraumtourist","Funker"],
- "Piratenschiff":["Kapitän","Matrose","Koch","Gefangener","Steuermann","Schatzsucher"],
- "U-Boot":["Kapitän","Sonar-Techniker","Koch","Maschinist","Funker","Matrose"],
- "Hotel":["Rezeptionist","Gast","Zimmermädchen","Portier","Hoteldirektor","Barkeeper"],
- "Oktoberfest":["Bedienung","Besucher","Blaskapelle","Schausteller","Security","Brezenverkäufer"],
- "Zug":["Zugbegleiter","Lokführer","Pendler","Tourist","Schwarzfahrer","Imbisswagen-Verkäufer"],
- "Fitnessstudio":["Trainer","Bodybuilder","Anfänger","Empfang","Yogalehrerin","Reinigungskraft"],
- "Skigebiet":["Skilehrer","Liftwart","Snowboarder","Hüttenwirt","Bergretter","Anfänger"],
- "Zoo":["Tierpfleger","Tierarzt","Besucher","Kind","Kassierer","Fotograf"],
- "Hochzeit":["Braut","Bräutigam","Trauzeuge","DJ","Fotograf","Schwiegermutter"],
- "Bibliothek":["Bibliothekar","Leseratte","Schüler mit Referat","Hausmeister","Vorleserin","Ruhestörer"],
- "Baustelle":["Bauleiter","Kranführer","Maurer","Architekt","Elektriker","Praktikant"],
- "Museum":["Kurator","Besucher","Museumswächter","Kunstdieb","Führer","Restaurator"],
- "Fußballstadion":["Schiedsrichter","Stürmer","Torwart","Fan","Trainer","Würstchenverkäufer"],
- "Campingplatz":["Platzwart","Camper","Wanderer","Kind","Wohnmobilfahrer","Grillmeister"],
- "Friseursalon":["Friseur","Kunde","Azubi","Inhaber","Kosmetikerin","Wartende Person"],
- "Freizeitpark":["Fahrgast","Mitarbeiter am Fahrgeschäft","Maskottchen","Eisverkäufer","Sanitäter","Kind"],
- "Polarstation":["Forscher","Koch","Arzt","Expeditionsleiter","Hundeschlitten-Führer","Funker"]
+ "Bank":["Kassierer","Filialleiter","Sicherheitsmann","Kunde","Bankräuber","Berater","Geldtransporter-Fahrer","Azubi"],
+ "Bauernhof":["Bauer","Bäuerin","Traktorfahrer","Tierarzt","Erntehelfer","Hofladen-Verkäufer","Stadtkind im Urlaub","Melker"],
+ "Baustelle":["Bauleiter","Kranführer","Maurer","Architekt","Elektriker","Praktikant","Baggerfahrer","Statiker"],
+ "Bibliothek":["Bibliothekar","Leseratte","Schüler mit Referat","Kopierer-Blockierer","Vorleserin","Ruhestörer","Aushilfe","Autor bei der Lesung"],
+ "Burg":["König","Königin","Ritter","Hofnarr","Burgwache","Burgkoch","Tourist","Burggespenst"],
+ "Campingplatz":["Platzwart","Camper","Wanderer","Kind","Wohnmobilfahrer","Grillmeister","Kioskbesitzer","Zeltnachbar"],
+ "Casino":["Croupier","Spieler","Türsteher","Barkeeper","Glückspilz","Pechvogel","Casino-Chef","Falschspieler"],
+ "Escape Room":["Spielleiter","Rätselprofi","Klaustrophobiker","Teamleiter","Zuspätkommer","Geburtstagskind","Planloser","Schauspieler im Kostüm"],
+ "Feuerwache":["Feuerwehrmann","Einsatzleiter","Neuling","Gerätewart","Notrufannahme","Brandschutzprüfer","Besuchergruppe","Feuerwehrhund"],
+ "Fitnessstudio":["Trainer","Bodybuilder","Anfänger","Empfang","Yogalehrerin","Reinigungskraft","Crossfitter","Physiotherapeut"],
+ "Flughafen":["Sicherheitskontrolle","Zollbeamter","Reisender","Gepäckabfertiger","Fluglotse","Duty-Free-Verkäufer","Abholer mit Schild","Verspäteter Passagier"],
+ "Flugzeug":["Pilot","Flugbegleiter","Passagier 1. Klasse","Passagier Economy","Mechaniker","Flugsicherheitsbegleiter","Kind am Fenster","Passagier mit Flugangst"],
+ "Freizeitpark":["Fahrgast","Mitarbeiter am Fahrgeschäft","Maskottchen","Eisverkäufer","Sanitäter","Kind","Parkdirektor","Fotoverkäufer"],
+ "Friseursalon":["Friseur","Kunde","Azubi","Inhaber","Kosmetikerin","Wartende Person","Barbier","Lieferant"],
+ "Fußballstadion":["Schiedsrichter","Stürmer","Torwart","Fan","Trainer","Würstchenverkäufer","Stadionsprecher","Balljunge"],
+ "Gefängnis":["Wärter","Häftling","Gefängnisdirektor","Anwalt","Besucher","Gefängniskoch","Psychologe","Ausbrecher"],
+ "Hochzeit":["Braut","Bräutigam","Trauzeuge","DJ","Fotograf","Schwiegermutter","Pfarrer","Blumenkind"],
+ "Hotel":["Rezeptionist","Gast","Zimmermädchen","Portier","Hoteldirektor","Barkeeper","Koch","Hochzeitspaar"],
+ "Kino":["Kartenverkäufer","Zuschauer","Filmvorführer","Popcornverkäufer","Pärchen beim Date","Filmkritiker","Platzanweiser","Zuspätkommer"],
+ "Kirche":["Pfarrer","Organist","Messdiener","Brautpaar","Tourist","Chorsänger","Küster","Gemeindemitglied"],
+ "Krankenhaus":["Chirurg","Krankenpfleger","Patient","Besucher","Pathologe","Notarzt","Anästhesist","Hebamme"],
+ "Kreuzfahrtschiff":["Kapitän","Animateur","Kellner","Rentnerpaar","Bordarzt","Entertainer","Passagier","Steward"],
+ "Museum":["Kurator","Besucher","Museumswächter","Kunstdieb","Führer","Restaurator","Lehrer mit Schulklasse","Audioguide-Nutzer"],
+ "Oktoberfest":["Bedienung","Besucher","Blaskapelle","Schausteller","Security","Brezenverkäufer","Karussellbetreiber","Sanitäter"],
+ "Piratenschiff":["Kapitän","Matrose","Koch","Gefangener","Steuermann","Schatzsucher","Papagei","Schiffsjunge"],
+ "Polarstation":["Forscher","Koch","Arzt","Expeditionsleiter","Hundeschlitten-Führer","Funker","Gletscherforscher","Pinguinforscher"],
+ "Polizeiwache":["Kommissar","Verdächtiger","Anwalt","Streifenpolizist","Zeuge","Journalist","Hundeführer","Taschendieb"],
+ "Raumstation":["Kommandant","Ingenieur","Wissenschaftler","Arzt","Weltraumtourist","Funker","Pilot","Biologe"],
+ "Restaurant":["Koch","Kellner","Gast","Restaurantkritiker","Spüler","Sommelier","Geburtstagskind","Lieferfahrer"],
+ "Schule":["Lehrer","Schüler","Hausmeister","Rektor","Sportlehrer","Elternvertreter","Klassensprecher","Schulsekretärin"],
+ "Skigebiet":["Skilehrer","Liftwart","Snowboarder","Hüttenwirt","Bergretter","Anfänger","Pistenraupenfahrer","Après-Ski-Gast"],
+ "Strand":["Rettungsschwimmer","Surfer","Eisverkäufer","Tourist","Fotograf","Kind mit Sandburg","Muschelsammler","Beachvolleyballer"],
+ "Supermarkt":["Kassierer","Kunde","Filialleiter","Regalauffüller","Metzger","Ladendetektiv","Quengelndes Kind","Bäckereiverkäufer"],
+ "Tankstelle":["Kassierer","LKW-Fahrer","Motorradfahrer","Nachtschicht-Kunde","Mechaniker","Tankwart","Reisebusfahrer","Waschanlagen-Kunde"],
+ "U-Boot":["Kapitän","Sonar-Techniker","Koch","Maschinist","Funker","Matrose","Torpedo-Offizier","Schiffsarzt"],
+ "Universität":["Professor","Student","Doktorand","Mensakoch","Hausmeister","Erstsemester","Tutor","Gasthörer"],
+ "Weihnachtsmarkt":["Glühweinverkäufer","Besucher","Weihnachtsmann","Schausteller","Taschendieb","Kind","Chor","Bratwurstverkäufer"],
+ "Wellness-Spa":["Masseur","Gast","Saunameister","Bademeister","Kosmetikerin","Rezeption","Yogalehrer","Pärchen"],
+ "Zirkus":["Clown","Akrobat","Dompteur","Zuschauer","Zauberer","Zirkusdirektor","Jongleur","Feuerspucker"],
+ "Zoo":["Tierpfleger","Tierarzt","Besucher","Kind","Kassierer","Fotograf","Zoodirektor","Futterlieferant"],
+ "Zug":["Zugbegleiter","Lokführer","Pendler","Tourist","Schwarzfahrer","Imbisswagen-Verkäufer","Familie mit Kindern","Radfahrer mit Fahrrad"]
 };
 const NAMES=Object.keys(L);
 const $=id=>document.getElementById(id);
@@ -49,7 +62,7 @@ function drawSetup(){
  $("spyV").textContent=S.spy;$("minsV").textContent=S.mins;
  const n=S.players.length;
  $("pNote").textContent=n<3?`Noch ${3-n} Spieler nötig.`:`${n} Spieler bereit.`;
- $("locNote").textContent=`${NAMES.length} Orte mit je 6 Rollen.`;
+ $("locNote").textContent=`${NAMES.length} Orte mit je ${L[NAMES[0]].length} Rollen.`;
  $("startBtn").disabled=n<3;$("startBtn").style.opacity=n<3?.4:1;
  save();
 }

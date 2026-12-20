@@ -11,3 +11,5 @@ Partyspiel für ein Handy und 3 bis 20 Leute. Alle kennen das geheime Wort, nur 
 3. Reihum sagt jeder ein Wort zum Begriff. Nicht zu offensichtlich!
 4. Diskutiert, bis der Timer abläuft, und stimmt ab.
 5. Wird der Imposter erwischt, darf er das Wort raten. Richtig geraten: Er gewinnt trotzdem.
+
+480 Begriffe in 16 Kategorien, von Essen bis Fantasy & Märchen.

@@ -31,10 +31,12 @@ Every push to `main` deploys automatically (`.github/workflows/pages.yml`), afte
    chat messages. No photos or names of classmates. Lecturer names and nicknames are allowed (the
    owner said so). No pornographic images.
 9. Do not commit screenshots or test output. `tools/out/` is in `.gitignore`.
-10. **Study jokes only in notiz-schredder.** References to the study (DHBW, Mechatronik, TMT19, lecturers,
-    exams, semesters, Mensa, Praxisphase, class chat inside jokes) belong only to `notiz-schredder/`.
-    Every other game has its own humour without them. `tools/check.js` fails on such words in other
-    games (list: `STUDY_WORDS`).
+10. **The owner's study only in notiz-schredder.** General study words are allowed in every game
+    (Student, Uni, Mensa, Klausur, Semester, Professor). Specific references to the owner's study and the
+    jokes of notiz-schredder belong only to `notiz-schredder/`: DHBW, Mechatronik, TMT19, the T1000 to
+    T3000 modules, Theorie- and Praxisphase, the class chat, real lecturers and the lecturer names in
+    `notiz-schredder/js/data.js`. `tools/check.js` fails on them in other games (`STUDY_WORDS`, plus
+    every `lecturer` of `notiz-schredder/js/data.js`).
 
 ## Layout
 
