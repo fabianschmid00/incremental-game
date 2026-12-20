@@ -13,6 +13,7 @@ running while the app is closed: on return it adds the missed time at the steady
 | `index.html` | Header, pages (`.page`), bottom nav, one generic modal. |
 | `css/style.css` | Design. Fixed app layout: header, `.app` page area, bottom nav. |
 | `js/data.js` | **All content and numbers**: slopes, tools, staff, lifts, upgrades, obstacles, jokes, trophies. |
+| `js/icons.js` | Drawn SVG icons for tools, staff and lifts without a fitting emoji (`ICONS[id]`). The emoji in `data.js` is the fallback. No tractor or truck emoji for a snow groomer. |
 | `js/economy.js` | **All money and quality formulas.** Shared by the game and the balance simulation. |
 | `js/game.js` | Slope simulation, canvas drawing, input, shop UI, save. One IIFE. |
 | `js/pwa.js` | Service worker registration and install button. |

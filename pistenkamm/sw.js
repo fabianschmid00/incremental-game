@@ -1,9 +1,9 @@
 // Service worker: lets the game install and start offline.
 // Network first, so a new version on GitHub Pages arrives at once. The cache is the offline fallback.
 // Change the version with: node tools/bump-version.js pistenkamm  (it also changes ?v= in index.html)
-const CACHE = "pistenkamm-v7";
+const CACHE = "pistenkamm-v9";
 const FILES = [
-  "./", "index.html", "css/style.css", "js/data.js", "js/economy.js", "js/game.js", "js/pwa.js",
+  "./", "index.html", "css/style.css", "js/data.js", "js/economy.js", "js/icons.js", "js/game.js", "js/pwa.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
 ];
 

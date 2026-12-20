@@ -125,6 +125,9 @@ h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
 .item.current { border-color: var(--good); }
 .item.locked { opacity: .55; }
 .item-icon { font-size: 1.8rem; width: 2.4rem; text-align: center; flex: none; }
+/* Drawn icons (js/icons.js) have the size of an emoji. */
+.ico { width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
+.item-icon .ico { width: 2.4rem; height: 2.4rem; vertical-align: middle; }
 .item-main { flex: 1; min-width: 0; }
 .item-name { font-weight: 700; }
 .item-name .count { color: var(--accent); font-weight: 800; margin-left: 4px; }

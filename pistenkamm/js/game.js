@@ -15,6 +15,15 @@
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const fmt = E.fmt;
+  // Tools, staff and lifts with a drawn icon (js/icons.js) show it; everything else shows its emoji.
+  const iconHtml = (item) => (ICONS[item.id] ? `<img class="ico" src="${ICONS[item.id]}" alt="">` : item.icon);
+  const iconImgs = {};
+  function iconImg(item) {
+    if (!ICONS[item.id]) return null;
+    let im = iconImgs[item.id];
+    if (!im) { im = iconImgs[item.id] = new Image(); im.src = ICONS[item.id]; }
+    return im.complete && im.naturalWidth ? im : null;
+  }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   // ---------- state ----------
@@ -270,7 +279,7 @@
     owned.forEach((p, i) => {
       let w = workers[i];
       if (!w) { w = workers[i] = { x: rand(0, COLS), y: rand(0, ROWS), dx: Math.random() < 0.5 ? 1 : -1, row: 0 }; }
-      w.icon = p.icon;
+      w.item = p;
       w.x += w.dx * dt * 1.6;
       if (w.x > COLS - 0.4 || w.x < 0.4) { w.dx *= -1; w.x = clamp(w.x, 0.4, COLS - 0.4); w.y = (w.y + 1.3) % ROWS; }
     });
@@ -284,8 +293,9 @@
   function simulate(dt) {
     // Staff: dq/dt = P (1 - q) per cell. Together with wear Wq this gives the steady quality P / (P + W).
     // Skier sprites take away W * q per second in total (see spawnSkier), so the slope settles at P / (P + W).
-    const g = G.P / N;
-    for (let i = 0; i < N; i++) if (!obstacles.has(i)) grid[i] += g * (1 - grid[i]) * dt;
+    // Exact step (not g * dt), so very strong staff on an easy slope cannot overshoot past q = 1.
+    const k = 1 - Math.exp(-(G.P / N) * dt);
+    for (let i = 0; i < N; i++) if (!obstacles.has(i)) grid[i] += (1 - grid[i]) * k;
     spawnAcc += Math.min(MAX_SPRITES_PER_S, G.R) * dt;
     while (spawnAcc >= 1) { spawnAcc -= 1; if (skiers.length < 40) spawnSkier(); }
     updateSkiers(dt);
@@ -602,7 +612,10 @@
     // Staff (for show).
     ctx.font = `${em * 0.55}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
     for (const w of workers) {
-      ctx.save(); ctx.translate(cellX(w.x), cellY(w.y + 0.5)); if (w.dx > 0) ctx.scale(-1, 1); ctx.fillText(w.icon, 0, 0); ctx.restore();
+      ctx.save(); ctx.translate(cellX(w.x), cellY(w.y + 0.5)); if (w.dx > 0) ctx.scale(-1, 1);
+      const im = iconImg(w.item), sz = em * 0.8;
+      if (im) ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz); else ctx.fillText(w.item.icon, 0, 0);
+      ctx.restore();
     }
     // Skiers.
     ctx.font = `${em * 0.75}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
@@ -640,7 +653,8 @@
       ctx.strokeStyle = "rgba(20,33,61,.55)"; ctx.lineWidth = 2 * DPR;
       ctx.beginPath(); ctx.ellipse(stroke.px, stroke.py, Math.max(r, 0.35) * CW, Math.max(r, 0.35) * CH, 0, 0, 7); ctx.stroke();
       ctx.font = `${em * 0.7}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-      ctx.fillText(G.tool.icon, stroke.px, stroke.py - Math.max(CH * 0.9, 40 * DPR));
+      const ty = stroke.py - Math.max(CH * 0.9, 40 * DPR), im = iconImg(G.tool), sz = em * 0.95;
+      if (im) ctx.drawImage(im, stroke.px - sz / 2, ty - sz / 2, sz, sz); else ctx.fillText(G.tool.icon, stroke.px, ty);
     }
     // Floating texts.
     for (const f of floats) {
@@ -750,7 +764,7 @@
     if (!next || S.money < next.cost) return;
     S.money -= next.cost; S.tool++;
     recompute(); renderShop(); save();
-    toast(`${next.icon} <b>${esc(next.name)}</b>: ${esc(next.desc)}`, "trophy", true);
+    toast(`${iconHtml(next)} <b>${esc(next.name)}</b>: ${esc(next.desc)}`, "trophy", true);
   }
   function buyUpgrade(u) {
     if (S.upgrades.includes(u.id) || S.money < u.cost) return;
@@ -787,7 +801,7 @@
     for (const [kind, list] of [["personal", PERSONAL], ["lifte", LIFTE]]) {
       const ul = $(kind); ul.innerHTML = ""; rows[kind] = [];
       for (const item of list) {
-        const li = document.createElement("li"); li.className = "item"; li.innerHTML = itemHtml(item.icon, item.name, item.desc);
+        const li = document.createElement("li"); li.className = "item"; li.innerHTML = itemHtml(iconHtml(item), item.name, item.desc);
         li.querySelector(".buy").addEventListener("click", () => buyUnit(kind, item));
         ul.appendChild(li); rows[kind].push({ li, item });
       }
@@ -840,7 +854,7 @@
     }
     if (page === "geraete") {
       const t = G.tool;
-      setHtml($("tool-current"), `<b>${t.icon} ${esc(t.name)}</b> <span class="muted">(dein Werkzeug)</span>
+      setHtml($("tool-current"), `<b>${iconHtml(t)} ${esc(t.name)}</b> <span class="muted">(dein Werkzeug)</span>
         <p class="muted small">${esc(t.desc)}</p>
         <p class="small">Kraft: ${fmt(G.toolPower * 100)} % pro Feld · Breite: ${fmt(G.radius * 2)} Felder</p>`);
       const next = WERKZEUGE[S.tool + 1];
@@ -850,7 +864,7 @@
         const key = `${next.id}|${S.money >= next.cost}`;
         if (ul.dataset.key !== key) {
           ul.dataset.key = key;
-          ul.innerHTML = `<li class="item ${S.money >= next.cost ? "can" : ""}">${itemHtml(next.icon, next.name, next.desc)}</li>`;
+          ul.innerHTML = `<li class="item ${S.money >= next.cost ? "can" : ""}">${itemHtml(iconHtml(next), next.name, next.desc)}</li>`;
           ul.querySelector(".item-info").textContent = `Kraft ×${fmt(next.power / t.power)} · Breite ${fmt((next.radius + E.sum(S, "toolRadius")) * 2)} Felder`;
           const btn = ul.querySelector(".buy");
           btn.innerHTML = `Kaufen<small>${fmt(next.cost)} €</small>`;
@@ -1047,7 +1061,7 @@
     setText($("quality"), `${Math.round(G.quality * 100)} %`);
     $("quality").style.color = G.quality < 0.35 ? "#ef5b5b" : G.quality < 0.75 ? "#ffb703" : "#4cc38a";
     setText($("slope-name"), `${G.piste.name} · ${fmt(G.T)} € pro Fahrt`);
-    setText($("tool-icon"), G.tool.icon);
+    setHtml($("tool-icon"), iconHtml(G.tool));
     setText($("tool-name"), G.tool.name);
     const hint = G.quality < 0.35 ? "Viele Buckel. Wische!" : G.quality < 0.75 ? "Geht besser. Wische!" : G.quality < 0.95 ? "Fast Kord. Weiter!" : "Perfekter Kord ✨";
     setText($("tool-hint"), hint);
