@@ -102,7 +102,7 @@ const UPGRADES = [
   { id: "gluehwein",  name: "Glühwein-Stand",              icon: "🍷", cost: 4000,   type: "ticketMult", value: 1.5,  desc: "Ab 10 Uhr morgens. Ticketpreis ×1,5. Fahrstil ×0,5." },
   { id: "schlager",   name: "Schlager in Dauerschleife",   icon: "🎶", cost: 9000,   type: "liftMult",   value: 1.5,  desc: "„Layla“ auf 110 dB. Es kommen mehr Leute. Warum, weiß niemand." },
   { id: "bahn",       name: "Kord-Diplom (IHK)",           icon: "📜", cost: 15000,  type: "bahnMult",   value: 3,    desc: "Offiziell geprüfte Bahn-Präparation. Bonus für ganze Bahnen ×3." },
-  { id: "bergwacht",  name: "Bergwacht mit Schnaps",       icon: "🚑", cost: 30000,  type: "rescueMult", value: 3,    desc: "Gestürzte geben jetzt mehr Trinkgeld. Liegt am Schnaps." },
+  { id: "bergwacht",  name: "Bergwacht mit Schnaps",       icon: "🚑", cost: 30000,  type: "rescueMult", value: 1.5,  desc: "Gestürzte geben 50 % mehr Trinkgeld. Liegt am Schnaps." },
   { id: "handschuh",  name: "Beheizte Arbeitshandschuhe",  icon: "🧤", cost: 6e4,    type: "toolMult",   value: 2,    req: { tool: "rechen" }, desc: "Endlich spürst du deine Finger wieder. Werkzeug ×2." },
   { id: "gewerkschaft", name: "Tarifvertrag fürs Personal", icon: "🤝", cost: 2.5e5, type: "helperMult", value: 1.5,   desc: "Jetzt mit Weihnachtsgeld (ein Lebkuchen). Personal ×1,5." },
   { id: "huette",     name: "Après-Ski-Hütte „Zur Schneeflocke“", icon: "🛖", cost: 8e5, type: "ticketMult", value: 2, req: { piste: "familie" }, desc: "Mit Schlager-DJ auf Kassette. Ticketpreis ×2." },

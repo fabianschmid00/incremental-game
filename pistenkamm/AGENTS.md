@@ -40,8 +40,12 @@ running while the app is closed: on return it adds the missed time at the steady
 - `S` is saved as JSON in `pistenkamm:save-v1`. `freshState()` lists all fields. `mergeSave()` fills
   missing fields of old saves: add a default there for every new field. Never rename the key.
 - The grid is saved as integers (`q × 100`): the current slope in `S.grid`, every other opened slope in
-  `S.grids[pisteId]`. Switching back restores that slope exactly as it was left. Do not reset or
-  "refresh" a slope on a switch: then players switch back and forth to farm grooming money.
+  `S.grids[pisteId] = { q, t }`. Switching back ages that slope with `E.ageSlope` for the time it was
+  not shown (same staff care and wear as if the player had stayed). Never reset or refresh a slope on a
+  switch: then players switch back and forth to farm grooming money.
+- No reward may make a bad slope pay more than a good one. Rescue tips are `RESCUE_SHARE` (0.3) of the
+  ticket the fallen skiers did not pay (× `rescueMult`, at most 1.5). Do not give rescues an
+  idle-income floor: a bumpy slope makes many falls, and the tips would beat a groomed slope.
 - `recompute()` derives `G` from `S` and the active boosts. Call it after a purchase.
 - `gain(n)` is the only way to add money.
 - Events, obstacles and golden flakes only spawn while the slope page is open.

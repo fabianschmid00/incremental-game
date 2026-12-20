@@ -43,6 +43,16 @@
   // Steady quality for staff power P and wear W: dq/dt = P(1-q) - Wq.
   const steadyQ = (P, W) => (P + W > 0 ? P / (P + W) : 0);
   const quality = (S) => steadyQ(helperEff(S), wear(S));
+  // Ages one slope for `sec` seconds: staff grooms, skiers wear. Exact solution per cell of
+  // dq/dt = (P/n)(1 - q) - (W/n) q, so a slope that is not shown changes exactly as fast as one that is.
+  // `cells` is an array of q values; `pisteIndex` picks the slope (its haerte and wear).
+  function ageSlope(S, pisteIndex, cells, sec) {
+    const view = Object.assign({}, S, { piste: pisteIndex });
+    const P = helperEff(view), W = wear(view);
+    if (!(sec > 0) || P + W <= 0) return cells;
+    const target = P / (P + W), k = 1 - Math.exp(-((P + W) / cells.length) * sec);
+    return cells.map((q) => q + (target - q) * k);
+  }
   const ticket = (S, boost = 1) => piste(S).ticket * mult(S, "ticketMult") * (1 + FLAKE_BONUS * (S.flakes || 0)) * boost;
   const ratingFactor = (rating) => 0.3 + 0.7 * Math.max(0, Math.min(1, (rating - 1) / 4));
   const skierRate = (S, rating, boost = 1) => capacity(S) * ratingFactor(rating) * boost;  // skiers per second
@@ -100,7 +110,7 @@
   }
   return {
     COST_GROWTH, BASE_CAP, GROOM_PAY, BAHN_PAY, BAHN_MIN, BAHN_COOLDOWN, bahnBonus, groomValue, FLAKE_BASE, FLAKE_BONUS,
-    mult, sum, piste, tool, toolPower, toolRadius, helperRaw, helperEff, liftUnits, capacity, crowd, wear, steadyQ, quality,
+    mult, sum, piste, tool, toolPower, toolRadius, helperRaw, helperEff, liftUnits, capacity, crowd, wear, steadyQ, quality, ageSlope,
     ticket, ratingFactor, skierRate, payFactor, skierIncome, idleIncome, activeIncome, liftCost, personalCost, maxAffordable,
     upgradeAvailable, flakesTotal, freshEconomyState, fmt,
   };

@@ -7,6 +7,7 @@
   const E = makeEconomy({ PISTEN, WERKZEUGE, PERSONAL, LIFTE, UPGRADES });
   const COLS = 9, ROWS = 15, N = COLS * ROWS;
   const MAX_SPRITES_PER_S = 1.4;      // visible skiers per second (more skiers ride as a group)
+  const RESCUE_SHARE = 0.3;           // rescue tip = this share of the ticket (× rescueMult, max 1,5)
   const CRASH_Q = 0.15;               // skiers can fall on cells below this quality
   const MAX_AWAY = 30 * 86400;        // time away counts up to 30 days
   const $ = (id) => document.getElementById(id);
@@ -43,7 +44,11 @@
     for (const k of ["money", "seasonTotal", "allTotal", "rating", "flakes"]) if (!isFinite(o[k])) o[k] = f[k];
     if (!Array.isArray(o.grid) || o.grid.length !== N) o.grid = null;
     if (typeof o.grids !== "object" || Array.isArray(o.grids)) o.grids = {};
-    for (const k of Object.keys(o.grids)) if (!Array.isArray(o.grids[k]) || o.grids[k].length !== N) delete o.grids[k];
+    for (const k of Object.keys(o.grids)) {
+      const g = o.grids[k];
+      if (Array.isArray(g)) o.grids[k] = { q: g, t: Date.now() };     // first format had no time stamp
+      if (!o.grids[k] || !Array.isArray(o.grids[k].q) || o.grids[k].q.length !== N || !isFinite(o.grids[k].t)) delete o.grids[k];
+    }
     return o;
   }
   let S;
@@ -246,9 +251,9 @@
     if (!(sec > 1)) return;
     S.stats.longestAway = Math.max(S.stats.longestAway, sec);
     const q = E.quality(S);
-    const k = 1 - Math.exp(-sec / 300);           // how far the slope moves towards the steady state
-    for (let i = 0; i < N; i++) grid[i] += (clamp(q + rand(-0.12, 0.12), 0, 1) - grid[i]) * k;
-    S.rating += (1 + 4 * q - S.rating) * k;
+    const aged = E.ageSlope(S, S.piste, Array.from(grid), sec);
+    for (let i = 0; i < N; i++) grid[i] = clamp(aged[i], -1, 1);
+    S.rating += (1 + 4 * q - S.rating) * (1 - Math.exp(-sec / 300));
     const earned = E.idleIncome(S) * sec;
     const skierCount = E.skierRate(S, S.rating) * sec;
     gain(earned);
@@ -357,7 +362,9 @@
   }
   function rescue(i) {
     const s = skiers[i];
-    const tip = reward(2 * s.n, 12) * E.mult(S, "rescueMult");
+    // A tip is a part of the ticket these skiers did not pay. It must stay below what a good run pays,
+    // or a bumpy slope full of falls would earn more than a groomed one.
+    const tip = RESCUE_SHARE * s.n * G.T * E.mult(S, "rescueMult");
     gain(tip);
     S.stats.rescues++;
     skiers.splice(i, 1);
@@ -677,13 +684,17 @@
       S.money -= p.cost; S.maxPiste = i;
       toast(`🎉 <b>${esc(p.name)}</b> eröffnet! ${esc(p.desc)}`, "trophy", true);
     }
-    // Each slope keeps its state. A slope you go back to is as you left it, so switching
-    // never makes new bumps (no money from switching back and forth). Only a new slope starts rough.
-    const fresh = !S.grids[p.id];
-    S.grids[PISTEN[S.piste].id] = Array.from(grid, (v) => Math.round(v * 100));
+    // Each slope keeps its state. A slope you go back to gets bumps (and staff care) exactly as fast
+    // as if you had stayed (E.ageSlope), so switching never makes extra bumps to groom for money.
+    // Only a new slope starts rough.
+    const saved = S.grids[p.id];
+    S.grids[PISTEN[S.piste].id] = { q: Array.from(grid, (v) => Math.round(v * 100)), t: Date.now() };
     S.piste = i;
-    if (fresh) { roughSlope(); S.rating = Math.min(S.rating, 3.5); }
-    else S.grids[p.id].forEach((v, k) => { grid[k] = clamp(v / 100, -1, 1); });
+    if (!saved) { roughSlope(); S.rating = Math.min(S.rating, 3.5); }
+    else {
+      const aged = E.ageSlope(S, i, saved.q.map((v) => v / 100), Math.min(MAX_AWAY, Math.max(0, (Date.now() - saved.t) / 1000)));
+      aged.forEach((v, k) => { grid[k] = clamp(v, -1, 1); });
+    }
     delete S.grids[p.id];          // the current slope lives in S.grid
     obstacles.clear(); skiers.length = 0;
     recompute(); renderShop(); save();
