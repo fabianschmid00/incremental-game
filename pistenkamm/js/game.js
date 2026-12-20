@@ -23,7 +23,7 @@
   }
   function freshState() {
     return Object.assign(E.freshEconomyState(), {
-      seasonTotal: 0, allTotal: 0, grid: null, achievements: [], stats: freshStats(),
+      seasonTotal: 0, allTotal: 0, grid: null, grids: {}, achievements: [], stats: freshStats(),
       lastSave: Date.now(), welcome: false, buyMode: "1", settings: { vibrate: true, funk: true },
     });
   }
@@ -42,6 +42,8 @@
     o.tool = clamp(o.tool | 0, 0, WERKZEUGE.length - 1);
     for (const k of ["money", "seasonTotal", "allTotal", "rating", "flakes"]) if (!isFinite(o[k])) o[k] = f[k];
     if (!Array.isArray(o.grid) || o.grid.length !== N) o.grid = null;
+    if (typeof o.grids !== "object" || Array.isArray(o.grids)) o.grids = {};
+    for (const k of Object.keys(o.grids)) if (!Array.isArray(o.grids[k]) || o.grids[k].length !== N) delete o.grids[k];
     return o;
   }
   let S;
@@ -675,9 +677,15 @@
       S.money -= p.cost; S.maxPiste = i;
       toast(`🎉 <b>${esc(p.name)}</b> eröffnet! ${esc(p.desc)}`, "trophy", true);
     }
+    // Each slope keeps its state. A slope you go back to is as you left it, so switching
+    // never makes new bumps (no money from switching back and forth). Only a new slope starts rough.
+    const fresh = !S.grids[p.id];
+    S.grids[PISTEN[S.piste].id] = Array.from(grid, (v) => Math.round(v * 100));
     S.piste = i;
-    roughSlope(); obstacles.clear(); skiers.length = 0;
-    S.rating = Math.min(S.rating, 3.5);
+    if (fresh) { roughSlope(); S.rating = Math.min(S.rating, 3.5); }
+    else S.grids[p.id].forEach((v, k) => { grid[k] = clamp(v / 100, -1, 1); });
+    delete S.grids[p.id];          // the current slope lives in S.grid
+    obstacles.clear(); skiers.length = 0;
     recompute(); renderShop(); save();
     showPage("piste");
   }
@@ -785,7 +793,7 @@
         setText(li.querySelector(".item-info"), open || next ? `Ticket ${fmt(item.ticket)} € · Härte ×${fmt(item.haerte)}` : "Erst die Piste davor eröffnen.");
         setText(li.querySelector(".item-name").firstChild, open || next ? item.name : "??? (noch zugeschneit)");
         if (i === S.piste) { setHtml(btn, "Hier bist du"); btn.disabled = true; btn.className = "buy alt"; }
-        else if (open) { setHtml(btn, "Wechseln<small>frischer Schnee</small>"); btn.disabled = false; btn.className = "buy alt"; }
+        else if (open) { setHtml(btn, "Wechseln"); btn.disabled = false; btn.className = "buy alt"; }
         else if (next) { setHtml(btn, `Eröffnen<small>${fmt(item.cost)} €</small>`); btn.disabled = S.money < item.cost; btn.className = "buy"; }
         else { setHtml(btn, "Gesperrt"); btn.disabled = true; btn.className = "buy"; }
       }
