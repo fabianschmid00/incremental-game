@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- VORLAGE: Ersetze "Neues Spiel" überall durch den Namen deines Spiels. -->
+  <title>Neues Spiel</title>
+  <meta name="theme-color" content="#2b2d42">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Neues Spiel">
+  <!-- ?v=1 must match the number in CACHE in sw.js. Change both with: node tools/bump-version.js <ordner> -->
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <header>
+    <a class="zurueck" href="../">← Alle Spiele</a>
+    <h1>Neues Spiel</h1>
+  </header>
+  <main>
+    <p class="zahl"><span id="punkte">0</span> Punkte</p>
+    <p class="muted"><span id="pps">0</span> pro Sekunde</p>
+    <button id="tippen" class="gross" type="button">Tippen</button>
+    <button id="kaufen" class="btn" type="button">Helfer kaufen (<span id="preis">10</span>)</button>
+  </main>
+  <script src="game.js?v=1"></script>
+</body>
+</html>

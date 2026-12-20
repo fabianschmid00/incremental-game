@@ -1,6 +1,6 @@
 // Service worker: lets the game install and start offline.
 // Network first, so a new version on GitHub Pages arrives at once. The cache is the offline fallback.
-const CACHE = "notiz-schredder-v14";
+const CACHE = "notiz-schredder-v15";
 const FILES = [
   "./", "index.html", "css/style.css", "js/data.js", "js/net.js", "js/game.js", "js/pwa.js",
   "vendor/mqtt.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
@@ -12,7 +12,8 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    // All games share one origin: delete only old caches of this game.
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("notiz-schredder-v") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

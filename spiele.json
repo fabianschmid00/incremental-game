@@ -1,0 +1,11 @@
+{
+  "spiele": [
+    {
+      "id": "notiz-schredder",
+      "name": "Notiz-Schredder",
+      "emoji": "📝✂️",
+      "beschreibung": "Incremental-Game: Schreddere deine Lernnotizen. Allein oder mit Freunden. Läuft weiter, wenn die App zu ist.",
+      "mehrspieler": true
+    }
+  ]
+}

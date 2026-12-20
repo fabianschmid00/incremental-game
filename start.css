@@ -1,0 +1,23 @@
+:root { color-scheme: dark light; --bg: #2b2d42; --card: #3a3d5c; --ink: #f4f1ea; --muted: #b9b6c9; --accent: #2ec4b6; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1rem calc(env(safe-area-inset-bottom) + 1rem);
+}
+header, main, footer { max-width: 720px; margin: 0 auto; }
+h1 { margin: .2rem 0; font-size: 1.8rem; }
+header p, footer p { color: var(--muted); }
+.liste { display: grid; gap: .8rem; margin: 1rem auto; }
+.spiel {
+  display: flex; gap: .9rem; align-items: center; padding: 1rem; border-radius: 16px;
+  background: var(--card); color: inherit; text-decoration: none; border: 2px solid transparent;
+}
+.spiel:hover, .spiel:focus-visible { border-color: var(--accent); outline: none; }
+.spiel .emoji { font-size: 2.2rem; flex: 0 0 auto; }
+.spiel h2 { margin: 0; font-size: 1.15rem; }
+.spiel p { margin: .2rem 0 0; color: var(--muted); font-size: .95rem; }
+.tag { display: inline-block; margin-top: .35rem; padding: .05rem .5rem; border-radius: 99px; background: #23253a; font-size: .8rem; color: var(--accent); }
+.leer { color: var(--muted); }
+footer { font-size: .85rem; }

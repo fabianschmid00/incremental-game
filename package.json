@@ -1,0 +1,13 @@
+{
+  "name": "spielesammlung",
+  "private": true,
+  "description": "Tools only. The games need no build step.",
+  "scripts": {
+    "check": "node tools/check.js",
+    "bump": "node tools/bump-version.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
