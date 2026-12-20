@@ -60,20 +60,22 @@
   const skierIncome = (S, q) => skierRate(S, 1 + 4 * q) * ticket(S) * payFactor(q);
   const idleIncome = (S) => skierIncome(S, quality(S));
   // Active rewards are worth at least a few seconds of idle income, so swiping matters all game long.
-  const bahnBonus = (S) => Math.max(ticket(S) * BAHN_PAY, idleIncome(S) * BAHN_SECONDS) * mult(S, "bahnMult");
-  const groomValue = (S) => Math.max(ticket(S) * GROOM_PAY, idleIncome(S) * GROOM_SECONDS) * mult(S, "groomPay"); // per quality unit
+  // `idle` is the idle income of all slopes together (totalIdle).
+  const bahnBonus = (S, idle) => Math.max(ticket(S) * BAHN_PAY, idle * BAHN_SECONDS) * mult(S, "bahnMult");
+  const groomValue = (S, idle) => Math.max(ticket(S) * GROOM_PAY, idle * GROOM_SECONDS) * mult(S, "groomPay"); // per quality unit
   // Income per second while a player swipes all the time (for the simulation).
-  function activeIncome(S) {
+  function activeIncome(S, idle) {
     const P = helperEff(S), W = wear(S);
     const toolRate = (toolPower(S) / piste(S).haerte) * SWIPE_CELLS;
     const q = steadyQ(P + toolRate, W);
     const groomed = Math.min(toolRate, Math.max(0, W * q - P * (1 - q)));
     // One whole run every BAHN_COOLDOWN seconds, if the tool can groom BAHN_MIN in a run.
     const bahnen = (toolRate / SWIPE_CELLS) * 14 >= BAHN_MIN ? 1 / BAHN_COOLDOWN : 0;
-    return skierIncome(S, q) + groomed * groomValue(S) + bahnen * bahnBonus(S);
+    return skierIncome(S, q) + groomed * groomValue(S, idle) + bahnen * bahnBonus(S, idle);
   }
-  const liftCost = (S, l, n = 1) => geo(l.baseCost, S.lifte[l.id] || 0, n);
-  const personalCost = (S, p, n = 1) => geo(p.baseCost, S.personal[p.id] || 0, n);
+  // Lifts and staff are bought per slope. On a dearer slope they cost `preis` times more.
+  const liftCost = (S, l, n = 1) => geo(l.baseCost * piste(S).preis, S.lifte[l.id] || 0, n);
+  const personalCost = (S, p, n = 1) => geo(p.baseCost * piste(S).preis, S.personal[p.id] || 0, n);
   function geo(base, owned, n) {
     // Price of n units when `owned` are already bought.
     return base * Math.pow(COST_GROWTH, owned) * (Math.pow(COST_GROWTH, n) - 1) / (COST_GROWTH - 1);
@@ -89,8 +91,21 @@
     return true;
   }
   const flakesTotal = (allTotal) => Math.floor(Math.sqrt(allTotal / FLAKE_BASE));
+  // Every opened slope has its own lifts, staff and rating: S.pisten[id] = { lifte, personal, rating }.
+  // Most functions here take a "view" of one slope: S with piste, lifte, personal and rating of that slope.
+  const freshSlope = () => ({ lifte: {}, personal: {}, rating: 3 });
   function freshEconomyState() {
-    return { money: 0, piste: 0, maxPiste: 0, tool: 0, lifte: {}, personal: {}, upgrades: [], flakes: 0, rating: 3 };
+    return { money: 0, piste: 0, maxPiste: 0, tool: 0, upgrades: [], flakes: 0, pisten: { [PISTEN[0].id]: freshSlope() } };
+  }
+  function view(S, i) {
+    const st = S.pisten[PISTEN[i].id] || freshSlope();
+    return { piste: i, maxPiste: S.maxPiste, tool: S.tool, upgrades: S.upgrades, flakes: S.flakes, lifte: st.lifte, personal: st.personal, rating: st.rating };
+  }
+  // Steady income of all opened slopes together (no player, no boosts).
+  function totalIdle(S) {
+    let sum = 0;
+    for (let i = 0; i <= S.maxPiste; i++) if (S.pisten[PISTEN[i].id]) sum += idleIncome(view(S, i));
+    return sum;
   }
   function fmt(n) {
     if (!isFinite(n)) return "∞";
@@ -112,6 +127,6 @@
     COST_GROWTH, BASE_CAP, GROOM_PAY, BAHN_PAY, BAHN_MIN, BAHN_COOLDOWN, bahnBonus, groomValue, FLAKE_BASE, FLAKE_BONUS,
     mult, sum, piste, tool, toolPower, toolRadius, helperRaw, helperEff, liftUnits, capacity, crowd, wear, steadyQ, quality, ageSlope,
     ticket, ratingFactor, skierRate, payFactor, skierIncome, idleIncome, activeIncome, liftCost, personalCost, maxAffordable,
-    upgradeAvailable, flakesTotal, freshEconomyState, fmt,
+    upgradeAvailable, flakesTotal, freshEconomyState, freshSlope, view, totalIdle, fmt,
   };
 });
