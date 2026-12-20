@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Notiz-Schredder — schreddere deine Mitschriften mit Freunden</title>
   <meta name="description" content="Ein Incremental-Game über das Schreddern von Lernnotizen. Mit Freunden spielbar.">
   <meta name="theme-color" content="#2b2d42">
@@ -12,9 +12,11 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- "black", not "black-translucent": with translucent, iOS blurs the header under the Dynamic Island
+       and makes the viewport too short (gap at the bottom). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Schredder">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
   <header class="top">
@@ -187,10 +189,10 @@
   <div id="toasts" class="toasts"></div>
 
 
-  <script src="vendor/mqtt.min.js?v=15"></script>
-  <script src="js/data.js?v=15"></script>
-  <script src="js/net.js?v=15"></script>
-  <script src="js/game.js?v=15"></script>
-  <script src="js/pwa.js?v=15"></script>
+  <script src="vendor/mqtt.min.js?v=16"></script>
+  <script src="js/data.js?v=16"></script>
+  <script src="js/net.js?v=16"></script>
+  <script src="js/game.js?v=16"></script>
+  <script src="js/pwa.js?v=16"></script>
 </body>
 </html>

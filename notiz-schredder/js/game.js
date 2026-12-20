@@ -686,10 +686,13 @@
     $("note").addEventListener("pointerdown", (e) => { e.preventDefault(); tear(e); });
     $("note").addEventListener("click", (e) => { if (e.detail === 0) tear(null); }); // keyboard
     $("desk").addEventListener("dblclick", (e) => e.preventDefault());
+    document.addEventListener("gesturestart", (e) => e.preventDefault());
     let lastTouch = 0;
     document.addEventListener("touchend", (e) => {
       const now = Date.now();
-      if (now - lastTouch < 350 && e.target.closest && e.target.closest(".desk, .boss-card")) e.preventDefault();
+      // A fast second tap zooms on iOS. Block it everywhere except on form fields and buttons
+      // (buttons have touch-action: manipulation, and they must take fast taps).
+      if (now - lastTouch < 350 && e.target.closest && !e.target.closest("button, a, input, textarea, select, label")) e.preventDefault();
       lastTouch = now;
     }, { passive: false });
     document.addEventListener("keydown", (e) => {

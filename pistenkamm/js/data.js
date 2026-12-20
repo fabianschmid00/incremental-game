@@ -12,13 +12,13 @@ const PISTEN = [
   { id: "rot",       name: "Rote Piste „Oberschenkelbrenner“", farbe: "#e03b3b", marke: "rot",     ticket: 9,   wear: 0.45, haerte: 64,    cost: 5000000,
     desc: "Nach der Hälfte brennen die Oberschenkel. Nach der zweiten Hälfte der Rest." },
   { id: "schwarz",   name: "Schwarze Piste „Der Abgrund“",     farbe: "#1b1b1f", marke: "schwarz", ticket: 27,  wear: 0.6,  haerte: 510,   cost: 30000000000,
-    desc: "Steiler als die Lernkurve in Regelungstechnik. Mit Fangnetz. Meistens." },
+    desc: "Steiler als die Treppe zur Hütte. Mit Fangnetz. Meistens." },
   { id: "buckel",    name: "Buckelpiste „Meniskus“",           farbe: "#7a3fd0", marke: "lila",    ticket: 81, wear: 0.8,  haerte: 4100,  cost: 100000000000000,
     desc: "Die Buckel sind Absicht. Sagt der Chef. Der Orthopäde im Tal sagt Danke." },
   { id: "gletscher", name: "Gletscher „Ewiges Eis (Stand: heute)“", farbe: "#38b6c9", marke: "türkis", ticket: 240, wear: 1.0, haerte: 3.3e4, cost: 20000000000000000,
     desc: "Schrumpft jedes Jahr um einen Parkplatz. Bitte zügig präparieren." },
   { id: "weltcup",   name: "Weltcup-Abfahrt „Die Todeswand“",  farbe: "#f0a020", marke: "gold",    ticket: 730, wear: 1.3,  haerte: 2.6e5, cost: 1000000000000000000,
-    desc: "Die Jury misst die Kord-Rillen mit dem Messschieber. Toleranz: H7/g6." },
+    desc: "Die Jury misst die Kord-Rillen mit dem Lineal. Ein Millimeter zu viel, und alle buhen." },
 ];
 
 // The tool you swipe with. Bought in order; each one replaces the last.
@@ -28,7 +28,7 @@ const WERKZEUGE = [
     desc: "Von Opa geerbt. Fehlen drei Zinken. Riecht nach Pomade." },
   { id: "buerste",   name: "Rundbürste",                  icon: "🪥", cost: 40,     power: 0.4,   radius: 0.4,  laut: ["bürst", "föhn föhn", "*bürst*"],
     desc: "Gibt der Piste Volumen. Die Piste wollte kein Volumen." },
-  { id: "gabel",     name: "Mensa-Gabel",                 icon: "🍴", cost: 560,    power: 1.31,   radius: 0.5,  laut: ["pieks", "kratz", "*schab*"],
+  { id: "gabel",     name: "Grillgabel",                  icon: "🍴", cost: 560,    power: 1.31,   radius: 0.5,  laut: ["pieks", "kratz", "*schab*"],
     desc: "Wurde nie zurückgegeben. Hat noch Soße vom Mittwoch dran." },
   { id: "rechen",    name: "Laubrechen",                  icon: "🍂", cost: 7840,   power: 4.31,     radius: 0.7,  laut: ["rech", "rech rech", "*raschel*"],
     desc: "Eigentlich fürs Laub. Der Hausmeister sucht ihn schon." },
@@ -60,7 +60,7 @@ const WERKZEUGE = [
 // `power` is quality per second for the whole slope, before `haerte`.
 const PERSONAL = [
   { id: "rentner",    name: "Rentner mit Rechen",         icon: "👴", baseCost: 18,     power: 0.05,  desc: "Hat Zeit. Hat Meinungen. Hat einen Rechen von 1962." },
-  { id: "praktikant", name: "Praktikant (unbezahlt)",     icon: "🧑‍🎓", baseCost: 430,    power: 0.25,  desc: "Pflichtpraktikum. Schreibt einen T1000-Bericht über „Kord-Muster im Wandel der Zeit“." },
+  { id: "praktikant", name: "450er",                      icon: "🧑", baseCost: 430, power: 0.25,  desc: "Minijob, 450 € im Monat. Arbeitet genau so viel, wie 450 € im Monat wert sind." },
   { id: "pinguin",    name: "Pinguin-Kolonne",            icon: "🐧", baseCost: 1.1e4,   power: 1.25,   desc: "Watscheln die Piste platt. Wollen dafür nur Fisch. Und Respekt." },
   { id: "kanone",     name: "Schneekanone „Lars“",        icon: "❄️", baseCost: 3.1e5,    power: 6.25,    desc: "Schießt Kunstschnee. Hat auch schon mal einen Snowboarder getroffen. Absichtlich." },
   { id: "hausmeister",name: "Hausmeister mit Laubbläser", icon: "🍃", baseCost: 9.5e6,    power: 31,   desc: "Bläst um 6 Uhr früh. Immer. Auch wenn kein Schnee liegt." },
@@ -69,7 +69,7 @@ const PERSONAL = [
   { id: "drohnen",    name: "Drohnenschwarm",             icon: "🛸", baseCost: 4.2e11,  power: 3910, desc: "Präpariert im Formationsflug. Zeigt nachts „SKI HEIL“ am Himmel." },
   { id: "yeti",       name: "Yeti (Minijob)",             icon: "👣", baseCost: 1.7e13,   power: 2e4, desc: "520 € im Monat, keine Fragen. Nur Fotos verboten. Im Ernst, keine Fotos." },
   { id: "wettergott", name: "Wettergott (verbeamtet)",    icon: "⛈️", baseCost: 7.6e14,   power: 9.8e4, desc: "Macht Schnee auf Antrag. Bearbeitungszeit: 6 bis 8 Wochen." },
-  { id: "ingenieure", name: "Mechatronik-Studierende",    icon: "🧑‍🔧", baseCost: 3.6e16, power: 4.9e5, desc: "Bauen in der Theoriephase eine Raupe aus Arduino, Kabelbindern und Panzertape. Sie läuft." },
+  { id: "ingenieure", name: "Tüftler-Club aus dem Dorf",    icon: "🧑‍🔧", baseCost: 3.6e16, power: 4.9e5, desc: "Bauen in der Garage eine Raupe aus Kabelbindern und Panzertape. Sie läuft. Keiner weiß, warum." },
   { id: "schneemann", name: "Schneemann-Gewerkschaft",    icon: "⛄", baseCost: 1.9e18,   power: 2.4e6, desc: "Streikt bei über 0 °C. Fordert mehr Karotten. Bekommt mehr Karotten." },
 ];
 
@@ -114,7 +114,7 @@ const UPGRADES = [
   { id: "influencer", name: "Ski-Influencerin @powderprinzessin", icon: "🤳", cost: 9e8, type: "ticketMult", value: 2, req: { piste: "schwarz" }, desc: "„Link in Bio“. Ticketpreis ×2. Ihr Hund hat mehr Follower als das Skigebiet." },
   { id: "kunstschnee", name: "Kunstschnee mit Glitzer",    icon: "✨", cost: 4e9,    type: "groomPay",   value: 4,    desc: "Glitzert wie ein Einhorn. Kostet wie ein Einhorn. Geld fürs Präparieren ×4." },
   { id: "funk",       name: "Funkgeräte, die funktionieren", icon: "📻", cost: 1.5e10, type: "helperMult", value: 1.5,  desc: "Endlich weiß Berta, wo die anderen Raupen sind. Personal ×1,5." },
-  { id: "pid",        name: "PID-Regler für die Schneehöhe", icon: "📈", cost: 6e10, type: "wearMult",   value: 0.75, req: { piste: "buckel" }, desc: "P schnell, I genau, D nervös. Abnutzung −25 %. Schwingt nur ein bisschen." },
+  { id: "pid",        name: "Schneehöhen-Sensor mit Bluetooth", icon: "📈", cost: 6e10, type: "wearMult",   value: 0.75, req: { piste: "buckel" }, desc: "Meldet jede Delle ans Handy. Das Handy meldet sie an niemanden. Abnutzung −25 %." },
   { id: "laserlinie", name: "Laser-Linien für den Kord",   icon: "📐", cost: 2.5e11, type: "toolMult",   value: 4,    req: { tool: "winde" }, desc: "Jede Rille exakt 2,5 cm. Werkzeug ×4." },
   { id: "dj",         name: "DJ auf dem Gipfel",           icon: "🎧", cost: 9e11,   type: "liftMult",   value: 2,    req: { piste: "buckel" }, desc: "Bass-Drop bei jeder Abfahrt. Skifahrer ×2. Lawinengefahr ×10." },
   { id: "goldkord",   name: "Goldener Kord",               icon: "🏅", cost: 5e12,   type: "ticketMult", value: 2.5,  req: { piste: "gletscher" }, desc: "Eingetragenes Markenzeichen. Ticketpreis ×2,5." },
@@ -150,8 +150,8 @@ const RETTUNG = [
   "„Mein Skilehrer hat gesagt, ich bin ein Naturtalent.“",
   "„Ich hab den Kamm-Abdruck im Gesicht. Wer kämmt eine Piste?!“",
   "„Danke. Kannst du meine Würde auch noch suchen?“",
-  "„Ich bin Mechatroniker. Ich habe die Reibung falsch berechnet.“",
-  "„μ war kleiner als erwartet.“",
+  "„Ich wollte nur kurz ein Foto machen.“",
+  "„Der Schnee war rutschiger als erwartet.“ Es ist Schnee.",
   "„Bitte nicht meiner Mutter erzählen.“",
 ];
 
@@ -160,20 +160,20 @@ const BEWERTUNGEN = {
   schlecht: [
     "Jemand hat die Piste mit einem Kamm gemacht. Man sieht noch den Scheitel.",
     "Mein Sohn ist in einem Buckel verschwunden. Wir suchen noch. Sonst nett.",
-    "Mehr Löcher als in meiner Bachelorarbeit.",
+    "Mehr Löcher als in meinen Socken.",
     "Bin über einen Buckel gesprungen und in Österreich gelandet.",
-    "Die Piste sieht aus wie das Kopfkissen nach der Klausurphase.",
+    "Die Piste sieht aus wie mein Bett am Sonntagmorgen.",
     "Ich habe einen Kammzinken im Ski gefunden. Ernsthaft?",
     "Das ist keine Piste, das ist eine Mondlandschaft mit Liftkasse.",
     "Der Stoßdämpfer meiner Knie hat gekündigt.",
   ],
   mittel: [
-    "Ganz okay. Wie eine 3,0 in Mathe 2: Man lebt.",
+    "Ganz okay. Wie lauwarmer Kakao: Man trinkt ihn trotzdem.",
     "Teilweise Kord, teilweise Kartoffelacker. Abwechslungsreich.",
     "Die Buckel haben Charakter. Leider einen schlechten.",
     "Für den Preis okay. Für die Knie nicht.",
     "Man sieht, dass sich jemand bemüht hat. Mit einer Gabel.",
-    "Oben super, unten Krater. Wie meine Motivation im Semester.",
+    "Oben super, unten Krater. Wie meine Laune nach dem Après-Ski.",
     "Hab nur einmal geweint. Fortschritt!",
   ],
   gut: [
@@ -181,12 +181,12 @@ const BEWERTUNGEN = {
     "Die Piste ist besser gebügelt als mein Hemd.",
     "Super präpariert. Ich bin nur zweimal gestürzt, beide Male wegen Glühwein.",
     "Habe meine Oma mitgenommen. Sie fährt jetzt schneller als ich.",
-    "So gerade Rillen. Prof. Passung-Paulsen wäre stolz.",
+    "So gerade Rillen. Meine Oma hat ihre Cordhose wiedererkannt.",
     "Endlich eine Piste ohne Kammspuren. Gut, fast ohne.",
   ],
   perfekt: [
     "PERFEKTER KORD. Ich habe geweint. Ich habe ein Foto gemacht. Dann wieder geweint.",
-    "Regelabweichung der Schneehöhe: null. PID-Peter weint vor Glück.",
+    "Kein einziger Buckel. Mein Orthopäde ist arbeitslos.",
     "So glatt, dass sich die Wolken darin spiegeln.",
     "Bester Kord seit Erfindung der Cordhose.",
     "Habe die Piste geheiratet. Hochzeit ist im März, falls es noch Schnee gibt.",
@@ -201,7 +201,7 @@ const BEWERTUNGEN = {
 const BEWERTER = [
   "Jürgen aus Wanne-Eickel", "Familie Brömmelkamp", "Ein Holländer (zufrieden)", "Skilehrer Toni", "@powderprinzessin",
   "Gerda, 81", "Kevin (Snowboarder)", "Ein Murmeltier", "Herr Dr. Schuss", "Der Bürgermeister", "Bus-Reisegruppe „Fidele Senioren“",
-  "Ein Mechatroniker in der Theoriephase", "Anonym (Ski-Hasserin)", "Sven, der nur Après-Ski macht", "Ein verwirrter Pinguin",
+  "Ein Mann mit Schnurrbart-Mütze", "Anonym (Ski-Hasserin)", "Sven, der nur Après-Ski macht", "Ein verwirrter Pinguin",
 ];
 
 // Radio messages from the slope crew (toasts every 70–160 s).
@@ -219,7 +219,7 @@ const FUNK = [
   "Hütte: „DJ fragt, ob er „Layla“ noch mal spielen darf. Zum 40. Mal.“",
   "Bergwacht: „Murmeltier hat einen Handschuh geklaut. Verfolgung läuft.“",
   "Liftwart Sepp: „Kurze Durchsage: Bitte nicht den Teller mitnehmen. Der ist vom Lift.“",
-  "Praktikant: „Wo soll ich den Rechen hinlegen?“ – „In den Schnee.“ – „Okay.“",
+  "450er: „Wo soll ich den Rechen hinlegen?“ – „In den Schnee.“ – „Okay.“",
   "Kasse: „Holländer-Bus ist da. Ich wiederhole: HOLLÄNDER-BUS IST DA.“",
   "Liftwart Sepp: „Hat jemand das Ladekabel vom Teleporter?“",
   "Skischule: „Pizza! PIZZA! Nicht Pommes! PIZZA!“",
@@ -256,7 +256,7 @@ const ACHIEVEMENTS = [
   { id: "erster",     name: "Erster Strich",          desc: "Kämme die Piste zum ersten Mal.",                 check: (s) => s.stats.groomed >= 1 },
   { id: "bahn",       name: "Durchgezogen",           desc: "Ziehe eine ganze Bahn von oben bis unten.",       check: (s) => s.stats.bahnen >= 1 },
   { id: "bahn100",    name: "Kord-Künstler",          desc: "Ziehe 100 ganze Bahnen.",                         check: (s) => s.stats.bahnen >= 100 },
-  { id: "gabel",      name: "Besteck-Profi",          desc: "Präpariere mit einer Mensa-Gabel.",               check: (s) => s.tool >= 2 },
+  { id: "gabel",      name: "Besteck-Profi",          desc: "Präpariere mit einer Grillgabel.",               check: (s) => s.tool >= 2 },
   { id: "raupe",      name: "Endlich eine Raupe",     desc: "Kaufe eine echte Pistenraupe.",                   check: (s) => s.tool >= 10 },
   { id: "laser",      name: "Pew Pew",                desc: "Kaufe den Orbitalen Pistenlaser.",                check: (s) => s.tool >= 14 },
   { id: "rentner",    name: "Rentenkasse",            desc: "Stelle 10 Rentner ein.",                          check: (s) => (s.personal.rentner || 0) >= 10 },

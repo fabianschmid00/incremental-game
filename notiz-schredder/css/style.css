@@ -211,7 +211,8 @@ textarea { resize: vertical; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :root { color-scheme: dark light; }
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark light; } }
-body, button, .desk, .note, .boss-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* No double-tap zoom anywhere (iOS zooms when you tap the same spot quickly). */
+html, body, button, .desk, .note, .boss-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .desk, .note, .boss-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .note { touch-action: none; }
 

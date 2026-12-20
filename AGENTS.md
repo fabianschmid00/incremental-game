@@ -22,12 +22,19 @@ Every push to `main` deploys automatically (`.github/workflows/pages.yml`), afte
 6. **Phones first.** Most players use the game as an installed app (Android and iPhone). Test the
    phone size. No double-tap zoom (`touch-action: manipulation`), respect `env(safe-area-inset-*)`,
    and declare `<meta name="color-scheme" content="dark light">` so Android does not force dark mode.
+   On iPhone, use `apple-mobile-web-app-status-bar-style` `black` (or leave it out), never
+   `black-translucent`: it blurs the header under the Dynamic Island and leaves a gap at the bottom.
+   Block double-tap zoom on the whole page, not only on buttons (see `pistenkamm/js/game.js`).
 7. **Saves never break.** Players have saves. When you add state, give it a default and merge old
    saves into it (see `mergeSave` in `notiz-schredder/js/game.js`). Never rename a save key.
 8. **Privacy.** The site is public. No phone numbers, emails, passwords, Zoom links or private
    chat messages. No photos or names of classmates. Lecturer names and nicknames are allowed (the
    owner said so). No pornographic images.
 9. Do not commit screenshots or test output. `tools/out/` is in `.gitignore`.
+10. **Study jokes only in notiz-schredder.** References to the study (DHBW, Mechatronik, TMT19, lecturers,
+    exams, semesters, Mensa, Praxisphase, class chat inside jokes) belong only to `notiz-schredder/`.
+    Every other game has its own humour without them. `tools/check.js` fails on such words in other
+    games (list: `STUDY_WORDS`).
 
 ## Layout
 

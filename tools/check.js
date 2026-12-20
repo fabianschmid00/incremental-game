@@ -8,6 +8,7 @@
 //   - the service worker deletes only its own old caches (all games share one origin)
 //   - every local file in index.html and in the FILES list of sw.js exists
 //   - every literal localStorage key starts with the folder name (old keys: see LEGACY_KEYS)
+//   - study jokes (STUDY_WORDS) appear only in the games listed in STUDY_GAMES
 // Browser checks (Chromium, phone and desktop size):
 //   - the start page shows one card per game
 //   - each game loads with no JavaScript errors, no failed requests and no sideways scrolling
@@ -16,6 +17,9 @@ const fs = require("fs"), path = require("path"), http = require("http");
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(__dirname, "out");
 const LEGACY_KEYS = { "notiz-schredder": ["noteshredder-save-v1", "welcome-seen"] };
+// References to the study belong only to these games (AGENTS.md, rule 10).
+const STUDY_GAMES = ["notiz-schredder"];
+const STUDY_WORDS = /\b(DHBW|Mechatronik\w*|Mechatroniker\w*|TMT ?19|Vorlesung\w*|Dozent\w*|Klausur\w*|Semester\w*|Theoriephase|Praxisphase|Bachelorarbeit|Masterarbeit|Mensa\w*|Studium|Studierende\w*|Student\w*|T[123]000|Prof\.)/;
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
@@ -59,6 +63,15 @@ function checkGame(id) {
   if (files) for (const f of [...files[1].matchAll(/"([^"]+)"/g)].map((x) => x[1])) if (f !== "./" && !fs.existsSync(path.join(dir, f))) fail(id, `sw.js FILES lists ${f}, but the file is missing`);
   const jsFiles = [];
   (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!["vendor", "tools", "node_modules"].includes(e.name)) walk(p); } else if (e.name.endsWith(".js") && e.name !== "sw.js") jsFiles.push(p); } })(dir);
+  if (!STUDY_GAMES.includes(id)) {
+    for (const f of [...jsFiles, path.join(dir, "index.html"), path.join(dir, "README.md")]) {
+      if (!fs.existsSync(f)) continue;
+      fs.readFileSync(f, "utf8").split("\n").forEach((line, n) => {
+        const m = line.match(STUDY_WORDS);
+        if (m) fail(id, `study reference "${m[0]}" in ${path.relative(ROOT, f)}:${n + 1}. Study jokes belong only in ${STUDY_GAMES.join(", ")} (AGENTS.md rule 10)`);
+      });
+    }
+  }
   for (const f of jsFiles) {
     const src = fs.readFileSync(f, "utf8");
     const consts = Object.fromEntries([...src.matchAll(/const (\w+) = "([^"]+)"/g)].map((x) => [x[1], x[2]]));

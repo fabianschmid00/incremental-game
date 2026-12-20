@@ -14,7 +14,7 @@ Du bist der neue Pistenchef. Das Skigebiet hat kein Geld. Du hast einen **Tasche
 - Fang die **goldene Schneeflocke** ✨.
 - **Ereignisse:** Neuschnee, Föhnsturm, Holländer-Bus und die Pistenkontrolle vom Landratsamt.
 - **Lifte** bringen mehr Skifahrer, aber auch mehr Buckel. **Personal** präpariert für dich, auch wenn die App zu ist.
-- Kauf bessere **Werkzeuge**: Bürste, Mensa-Gabel, Laubrechen … bis zum Orbitalen Pistenlaser.
+- Kauf bessere **Werkzeuge**: Bürste, Grillgabel, Laubrechen … bis zum Orbitalen Pistenlaser.
 - Eröffne neue **Pisten**: vom Idiotenhügel bis zur Weltcup-Abfahrt.
 - **Saisonende:** Neustart mit goldenen Schneeflocken (+10 % Ticketpreis pro Flocke, für immer).
 
