@@ -1,7 +1,7 @@
 // Service worker: makes the game installable and playable offline.
 // Network first, so a new deploy arrives at once. The cache is only the offline fallback.
 // Change the version with: node tools/bump-version.js <ordner>  (it also changes ?v= in index.html)
-const CACHE = "imposter-v4";
+const CACHE = "imposter-v5";
 const FILES = ["./", "index.html", "style.css", "game.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {

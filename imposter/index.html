@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Imposter">
   <!-- ?v=N must match CACHE in sw.js. Change both with: node tools/bump-version.js imposter -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main>
@@ -36,7 +36,8 @@
  <div class="sec">
   <div class="step"><span>Imposter</span><div class="ctl"><button data-s="imp" data-d="-1">−</button><b id="impV">1</b><button data-s="imp" data-d="1">+</button></div></div>
   <div class="step"><span>Diskussion (Minuten)</span><div class="ctl"><button data-s="mins" data-d="-1">−</button><b id="minsV">3</b><button data-s="mins" data-d="1">+</button></div></div>
-  <label class="tog"><span>Imposter sieht Kategorie</span><input type="checkbox" id="hint" checked></label>
+  <label class="tog"><span>Einfache Wörter</span><input type="checkbox" role="switch" id="easy" checked></label>
+  <label class="tog"><span>Imposter sieht Kategorie</span><input type="checkbox" role="switch" id="hint" checked></label>
  </div>
  <button class="main" id="startBtn">Spiel starten</button>
 </section>
@@ -82,6 +83,6 @@
 </dialog>
 </main>
 
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
