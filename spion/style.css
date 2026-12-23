@@ -28,6 +28,12 @@ header svg{width:40px;height:40px;color:var(--acc)}
 .step .ctl{display:flex;align-items:center;gap:10px}
 .step .ctl button{width:48px;padding:0;font-size:22px}
 .step b{min-width:2.2em;text-align:center;font-size:22px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;cursor:pointer;min-height:48px}
+/* Slider switch: a checkbox drawn as a track with a knob. */
+.tog input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:56px;height:32px;border-radius:999px;background:var(--card);position:relative;cursor:pointer;transition:background .2s}
+.tog input::before{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.tog input:checked{background:var(--acc)}
+.tog input:checked::before{transform:translateX(24px);background:var(--deep)}
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 #reveal,#play,#result{text-align:center}
 .who{font-size:15px;color:var(--mute);margin:8px 0 4px}
